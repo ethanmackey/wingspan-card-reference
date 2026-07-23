@@ -177,7 +177,7 @@ main.wrap{padding:16px 22px 60px}
 .cardwrap{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
 .cardscale{display:contents}
 /* Gallery cards scale via transform inside fixed-size slots (keeps layout width within the viewport on all browsers) */
-#gallery .cardwrap{position:relative;display:block;flex:0 0 auto;width:var(--cw,256px);height:var(--ch,398px)}
+#gallery .cardwrap{position:relative;display:block;flex:0 0 auto;width:var(--cw,256px);height:var(--ch,398px);overflow:hidden}
 #gallery .cardscale{display:flex;flex-direction:column;align-items:center;gap:8px;position:absolute;top:0;left:0;width:256px;transform:scale(var(--s,1));transform-origin:top left}
 .tiertag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#fff;
   padding:5px 14px;border-radius:999px;box-shadow:0 2px 6px rgba(35,49,44,.25);border:1px solid rgba(255,255,255,.35)}
