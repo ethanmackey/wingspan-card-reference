@@ -150,8 +150,8 @@ main.wrap{padding:16px 22px 60px}
 .leftcol{position:absolute;top:3.125cqw;left:2.734cqw;bottom:58.594cqw;width:27.344cqw;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2.344cqw}
 .habbox{background:rgba(120,96,52,.12);border:1px solid rgba(150,130,90,.32);border-radius:3.906cqw;padding:1.563cqw;display:flex;flex-wrap:wrap;justify-content:center;gap:.781cqw;max-width:27.344cqw}
 .habbox img{width:10.938cqw;height:10.938cqw;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
-.cost{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.391cqw;max-width:27.344cqw}
-.cost img{width:7.031cqw;height:7.031cqw;object-fit:contain}
+.cost{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:.391cqw;max-width:27.344cqw}
+.cost img{width:6.25cqw;height:6.25cqw;object-fit:contain}
 .cost .op{font-family:var(--serif);font-weight:700;font-size:4.297cqw;color:#6b5f45;margin:0 -.391cqw}
 .leftcol .sp{flex:1;min-height:2.344cqw}
 .vp{display:flex;align-items:center;gap:.391cqw}
@@ -550,7 +550,7 @@ function render(){
 function fitNames(root){
   (root||document).querySelectorAll('.namebar h3').forEach(h=>{
     h.style.fontSize=''; let fs=5.859;                 // 15px @256 in cqw
-    while(h.scrollWidth>h.clientWidth+0.5 && fs>3.1){ fs-=0.195; h.style.fontSize=fs+'cqw'; }
+    while(h.scrollWidth>h.clientWidth+0.5 && fs>2.3){ fs-=0.13; h.style.fontSize=fs+'cqw'; }
   });
 }
 // Responsive gallery sizing:
@@ -821,7 +821,7 @@ async function unlock(pw){
   initApp();                             // chunked render shows the "Loading birds X/N" pill
   const g=document.getElementById("gate"); if(g) g.remove();
   document.body.classList.remove("locked");
-  requestAnimationFrame(()=>{ layoutGallery(); requestAnimationFrame(layoutGallery); });  // re-measure once gate is gone & keyboard dismissed
+  requestAnimationFrame(()=>{ fitNames(); layoutGallery(); requestAnimationFrame(layoutGallery); });  // re-measure once gate is gone & keyboard dismissed
 }
 (function(){
   const form=document.getElementById("gateForm"), pwEl=document.getElementById("gatePw"), err=document.getElementById("gateErr");
