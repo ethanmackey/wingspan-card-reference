@@ -129,8 +129,10 @@ select.sort{background:var(--paper-2);border:1px solid var(--line);border-radius
 main.wrap{padding:16px 22px 60px}
 .grid{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
 
-/* ===== Wingspan-style card ===== */
-.card{position:relative;width:256px;height:366px;border-radius:16px;cursor:pointer;flex:0 0 auto;
+/* ===== Wingspan-style card (fluid via container-query units; 1px@256 = 0.390625cqw) ===== */
+.cardwrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;min-width:0;container-type:inline-size}
+.cardscale{display:contents}
+.card{position:relative;width:100%;aspect-ratio:256/366;border-radius:6.25cqw;cursor:pointer;
   background:linear-gradient(155deg,var(--card-bg) 0%,var(--card-bg2) 100%);
   border:1px solid var(--card-edge);box-shadow:var(--shadow);overflow:hidden;
   transition:transform .14s ease,box-shadow .14s ease}
@@ -138,49 +140,47 @@ main.wrap{padding:16px 22px 60px}
 .card:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
 .card .tex{position:absolute;inset:0;pointer-events:none;opacity:.5;
   background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.5),transparent 55%),radial-gradient(circle at 82% 88%,rgba(120,96,52,.10),transparent 45%)}
-.namebar{position:absolute;top:10px;left:84px;right:10px;min-height:40px;max-height:54px;background:var(--namebar);border:1px solid rgba(150,130,90,.35);
-  border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);padding:5px 10px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right}
-.namebar h3{font-family:var(--serif);font-weight:700;font-size:15px;line-height:1.05;margin:0;color:#3a3325;letter-spacing:.01em;
-  font-variant:small-caps;text-transform:lowercase;white-space:nowrap;width:100%;overflow:hidden}
-.namebar .sci{font-family:var(--serif);font-style:italic;font-size:10.5px;color:#9a8e6f;margin-top:2px;line-height:1}
-.leftcol{position:absolute;top:8px;left:7px;bottom:150px;width:70px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px}
-.habbox{background:rgba(120,96,52,.12);border:1px solid rgba(150,130,90,.32);border-radius:10px;padding:4px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:70px}
-.habbox img{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
-.cost{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;max-width:70px}
-.cost img{width:18px;height:18px;object-fit:contain}
-.cost .op{font-family:var(--serif);font-weight:700;font-size:11px;color:#6b5f45;margin:0 -1px}
-.leftcol .sp{flex:1;min-height:6px}
-.vp{display:flex;align-items:center;gap:1px}
-.vp .vpn{font-family:var(--serif);font-weight:700;font-size:30px;color:#33507a;line-height:1}
-.vp img{width:15px;height:26px;object-fit:contain;margin-top:-4px}
-.nest img{width:31px;height:31px;object-fit:contain}
-.eggs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:26px}
-.eggs img{width:11px;height:14px;object-fit:contain}
-.art{position:absolute;top:58px;left:80px;right:8px;bottom:150px;padding:2px}
+.namebar{position:absolute;top:3.906cqw;left:32.813cqw;right:3.906cqw;min-height:15.625cqw;max-height:21.094cqw;
+  background:var(--namebar);border:1px solid rgba(150,130,90,.35);border-radius:2.734cqw;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);padding:1.953cqw 3.906cqw;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right}
+.namebar h3{font-family:var(--serif);font-weight:700;font-size:5.859cqw;line-height:1.05;margin:0;color:#3a3325;letter-spacing:.01em;
+  font-variant:small-caps;text-transform:lowercase;white-space:nowrap;width:100%;overflow:hidden;text-overflow:ellipsis}
+.namebar .sci{font-family:var(--serif);font-style:italic;font-size:4.102cqw;color:#9a8e6f;margin-top:.781cqw;line-height:1}
+.leftcol{position:absolute;top:3.125cqw;left:2.734cqw;bottom:58.594cqw;width:27.344cqw;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2.344cqw}
+.habbox{background:rgba(120,96,52,.12);border:1px solid rgba(150,130,90,.32);border-radius:3.906cqw;padding:1.563cqw;display:flex;flex-wrap:wrap;justify-content:center;gap:.781cqw;max-width:27.344cqw}
+.habbox img{width:10.938cqw;height:10.938cqw;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.cost{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.391cqw;max-width:27.344cqw}
+.cost img{width:7.031cqw;height:7.031cqw;object-fit:contain}
+.cost .op{font-family:var(--serif);font-weight:700;font-size:4.297cqw;color:#6b5f45;margin:0 -.391cqw}
+.leftcol .sp{flex:1;min-height:2.344cqw}
+.vp{display:flex;align-items:center;gap:.391cqw}
+.vp .vpn{font-family:var(--serif);font-weight:700;font-size:11.719cqw;color:#33507a;line-height:1}
+.vp img{width:5.859cqw;height:10.156cqw;object-fit:contain;margin-top:-1.563cqw}
+.nest img{width:12.109cqw;height:12.109cqw;object-fit:contain}
+.eggs{display:flex;flex-wrap:wrap;justify-content:center;gap:.781cqw;max-width:10.156cqw}
+.eggs img{width:4.297cqw;height:5.469cqw;object-fit:contain}
+.art{position:absolute;top:22.656cqw;left:31.25cqw;right:3.125cqw;bottom:58.594cqw;padding:.781cqw}
 .art img{width:100%;height:100%;object-fit:contain;object-position:center center;display:block;filter:drop-shadow(0 3px 5px rgba(20,26,22,.24))}
-.wing{position:absolute;right:12px;bottom:128px;z-index:4;display:flex;align-items:center;gap:4px;font-family:var(--serif);font-weight:700;font-size:13px;color:#6b5f45}
-.wing img{width:34px;height:15px;object-fit:contain;opacity:.85}
-.band{position:absolute;left:0;right:0;bottom:26px;height:92px;padding:9px 11px;z-index:3;
-  display:flex;align-items:flex-start;gap:7px;font-size:10.5px;line-height:1.3;overflow:hidden}
+.wing{position:absolute;right:4.688cqw;bottom:50cqw;z-index:4;display:flex;align-items:center;gap:1.563cqw;font-family:var(--serif);font-weight:700;font-size:5.078cqw;color:#6b5f45}
+.wing img{width:13.281cqw;height:5.859cqw;object-fit:contain;opacity:.85}
+.band{position:absolute;left:0;right:0;bottom:10.156cqw;height:35.938cqw;padding:3.516cqw 4.297cqw;z-index:3;display:flex;align-items:center;gap:2.734cqw;font-size:4.102cqw;line-height:1.3;overflow:hidden}
 .band-brown{background:var(--band-brown);color:#fdf6e9}
 .band-pink{background:var(--band-pink);color:#fff}
 .band-teal{background:var(--band-teal);color:#fff}
 .band-white{background:var(--band-white);color:#4a4230;border-top:1px solid rgba(150,130,90,.4);border-bottom:1px solid rgba(150,130,90,.4)}
-.band{align-items:center}
-.band .bicon{flex:none;width:20px;height:20px;object-fit:contain;align-self:center}
+.band .bicon{flex:none;width:7.813cqw;height:7.813cqw;object-fit:contain;align-self:center}
 .band .ptext{flex:1;align-self:center}
-.band .ptext img{width:13px;height:13px;object-fit:contain;vertical-align:-2px;margin:0 1px}
-.band.nopow{background:transparent;color:var(--muted);font-style:italic;align-items:flex-start;padding-top:12px}
-.foot{position:absolute;left:0;right:0;bottom:0;height:26px;background:rgba(120,96,52,.10);border-top:1px solid rgba(150,130,90,.25);
-  display:flex;align-items:center;padding:0 10px;overflow:hidden}
-.foot .flav{font-family:var(--serif);font-style:italic;font-size:9.5px;color:#8a7c5e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cardwrap{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
-.cardscale{display:contents}
-/* Gallery cards scale via transform inside fixed-size slots (keeps layout width within the viewport on all browsers) */
-#gallery .cardwrap{position:relative;display:block;flex:0 0 auto;width:var(--cw,256px);height:var(--ch,398px);overflow:hidden}
-#gallery .cardscale{display:flex;flex-direction:column;align-items:center;gap:8px;position:absolute;top:0;left:0;width:256px;transform:scale(var(--s,1));transform-origin:top left}
-.tiertag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#fff;
-  padding:5px 14px;border-radius:999px;box-shadow:0 2px 6px rgba(35,49,44,.25);border:1px solid rgba(255,255,255,.35)}
+.band .ptext img{width:5.078cqw;height:5.078cqw;object-fit:contain;vertical-align:-.781cqw;margin:0 .391cqw}
+.band.nopow{background:transparent;color:var(--muted);font-style:italic;align-items:flex-start;padding-top:4.688cqw}
+.foot{position:absolute;left:0;right:0;bottom:0;height:10.156cqw;background:rgba(120,96,52,.10);border-top:1px solid rgba(150,130,90,.25);display:flex;align-items:center;padding:0 3.906cqw;overflow:hidden}
+.foot .flav{font-family:var(--serif);font-style:italic;font-size:3.711cqw;color:#8a7c5e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiertag{font-family:var(--mono);font-size:3.906cqw;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#fff;padding:1.953cqw 5.469cqw;border-radius:999px;box-shadow:0 2px 6px rgba(35,49,44,.25);border:1px solid rgba(255,255,255,.35)}
+/* Gallery grid: fractional columns can never exceed the viewport */
+#gallery{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:22px;width:100%;max-width:100%;margin:0 auto}
+#gallery.grid{justify-content:initial}
+@media (max-width:640px){#gallery{--cols:2;gap:12px}}
+@media (max-width:950px) and (max-height:500px){#gallery{--cols:3;gap:14px}}
 
 /* Tier view */
 .tierband{display:grid;grid-template-columns:96px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px;background:var(--paper-2);box-shadow:var(--shadow)}
@@ -537,7 +537,7 @@ function render(){
   document.getElementById("count").textContent=filtered.length===BIRDS.length?`${BIRDS.length} birds`:`${filtered.length} of ${BIRDS.length}`;
   const g=document.getElementById("gallery"),t=document.getElementById("tierview"),e=document.getElementById("empty");
   const showTier=state.view==="tier";
-  g.style.display=showTier?"none":"flex";t.style.display=showTier?"block":"none";e.style.display=filtered.length?"none":"block";
+  g.style.display=showTier?"none":"grid";t.style.display=showTier?"block":"none";e.style.display=filtered.length?"none":"block";
   if(showTier){
     let html="";
     TIERS.forEach(tr=>{const list=sorted(filtered.filter(b=>b.tier===tr.key));if(!list.length)return;
@@ -549,8 +549,8 @@ function render(){
 }
 function fitNames(root){
   (root||document).querySelectorAll('.namebar h3').forEach(h=>{
-    h.style.fontSize=''; let fs=15;
-    while(h.scrollWidth>h.clientWidth+0.5 && fs>8){ fs-=0.5; h.style.fontSize=fs+'px'; }
+    h.style.fontSize=''; let fs=5.859;                 // 15px @256 in cqw
+    while(h.scrollWidth>h.clientWidth+0.5 && fs>3.1){ fs-=0.195; h.style.fontSize=fs+'cqw'; }
   });
 }
 // Responsive gallery sizing:
@@ -558,43 +558,27 @@ function fitNames(root){
 //   landscape phones (short + not-huge): ~3 per row, fill width, scroll vertically.
 //   desktop/tablet: exactly 5 per row, and the first row fits under the header without scrolling.
 const MOBILE_BP=640;
+// Cards & columns are fully fluid (CSS grid + container-query units), so the layout can never exceed
+// the viewport. JS only caps the grid on desktop/tablet so the first row fits under the header.
 function layoutGallery(){
-  if(state.view!=="gallery") return;
   const grid=document.getElementById("gallery");
-  const scale=grid.querySelector(".cardscale");
-  if(!scale) return;
-  const CARDW=256, GAP=22;
-  const ps=getComputedStyle(grid.parentElement);  // clientWidth includes padding, so subtract it
-  const availW=grid.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
-  const portraitPhone=window.innerWidth<=MOBILE_BP;
-  const landscapePhone=window.innerHeight<=500 && window.innerWidth<=950;  // wide-but-short = phone on its side
-  const fillMode=portraitPhone||landscapePhone;   // fill width + scroll (no forced first-row-fit)
-  let COLS;
-  if(!fillMode) COLS=5;
-  else if(portraitPhone) COLS=2;
-  else COLS=3;                                    // landscape phone: always 3 per row
-  const nativeH=scale.offsetHeight;               // badge + gap + card (transform-independent)
-  const fitW=(availW-1-(COLS-1)*GAP)/(COLS*CARDW);// scale that makes the row fill availW (1px safety)
-  let s;
-  if(fillMode){
-    s=Math.max(0.4, Math.min(fitW, 1.4));         // fill width; allow modest upscaling; scroll vertically
-  } else {
-    // Height budget = space below header+controls only (NOT the gallery's live top — the filter panel
-    // expands above it and would otherwise shrink the cards when open).
-    const headerH=(document.querySelector("header.mast")||{}).offsetHeight||0;
-    const controlsH=(document.querySelector(".controls")||{}).offsetHeight||0;
-    const refTop=headerH+controlsH+parseFloat(ps.paddingTop);
-    const availH=Math.max(140, window.innerHeight-refTop-12);
-    s=Math.max(0.2, Math.min(fitW, availH/nativeH, 1));  // fit width & height; never upscale
+  if(!grid || state.view!=="gallery") return;
+  if(window.matchMedia("(max-width:640px)").matches ||
+     window.matchMedia("(max-width:950px) and (max-height:500px)").matches){
+    grid.style.maxWidth=""; grid.style.marginLeft=""; grid.style.marginRight=""; return;   // phones: CSS handles it
   }
-  // Scale cards with transform inside fixed-size slots; grid width is the exact pixel width (never > viewport).
-  grid.style.setProperty("--s", s);
-  grid.style.setProperty("--cw", (CARDW*s)+"px");
-  grid.style.setProperty("--ch", (nativeH*s)+"px");
-  grid.style.width=(COLS*CARDW*s+(COLS-1)*GAP)+"px";
+  const cell=grid.querySelector(".cardwrap");
+  if(!cell) return;
+  const COLS=5, GAP=22, K=cell.offsetHeight/cell.offsetWidth || (366/256);  // full-cell aspect, scale-invariant
+  const headerH=(document.querySelector("header.mast")||{}).offsetHeight||0;
+  const controlsH=(document.querySelector(".controls")||{}).offsetHeight||0;
+  const availH=Math.max(160, window.innerHeight-headerH-controlsH-parseFloat(getComputedStyle(grid.parentElement).paddingTop)-12);
+  grid.style.maxWidth=Math.round(COLS*(availH/K)+(COLS-1)*GAP)+"px";  // only ever shrinks; #gallery{max-width:100%} still clamps
   grid.style.marginLeft="auto"; grid.style.marginRight="auto";
 }
 window.addEventListener("resize", layoutGallery);
+window.addEventListener("orientationchange", ()=>{ layoutGallery(); setTimeout(layoutGallery,300); });
+if(window.visualViewport){ window.visualViewport.addEventListener("resize", layoutGallery); }
 function openModal(i){
   const b=BIRDS[i],t=TIER_META[b.tier];
   const flags=[];if(b.predator)flags.push(`<span class="tag">${ic('predator')}Predator</span>`);if(b.flocking)flags.push(`<span class="tag">${ic('flocking')}Flocking</span>`);
@@ -837,6 +821,7 @@ async function unlock(pw){
   initApp();                             // chunked render shows the "Loading birds X/N" pill
   const g=document.getElementById("gate"); if(g) g.remove();
   document.body.classList.remove("locked");
+  requestAnimationFrame(()=>{ layoutGallery(); requestAnimationFrame(layoutGallery); });  // re-measure once gate is gone & keyboard dismissed
 }
 (function(){
   const form=document.getElementById("gateForm"), pwEl=document.getElementById("gatePw"), err=document.getElementById("gateErr");
