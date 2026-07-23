@@ -175,6 +175,10 @@ main.wrap{padding:16px 22px 60px}
   display:flex;align-items:center;padding:0 10px;overflow:hidden}
 .foot .flav{font-family:var(--serif);font-style:italic;font-size:9.5px;color:#8a7c5e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cardwrap{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
+.cardscale{display:contents}
+/* Gallery cards scale via transform inside fixed-size slots (keeps layout width within the viewport on all browsers) */
+#gallery .cardwrap{position:relative;display:block;flex:0 0 auto;width:var(--cw,256px);height:var(--ch,398px)}
+#gallery .cardscale{display:flex;flex-direction:column;align-items:center;gap:8px;position:absolute;top:0;left:0;width:256px;transform:scale(var(--s,1));transform-origin:top left}
 .tiertag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#fff;
   padding:5px 14px;border-radius:999px;box-shadow:0 2px 6px rgba(35,49,44,.25);border:1px solid rgba(255,255,255,.35)}
 
@@ -355,7 +359,7 @@ function cardHTML(b,i){
   const band = hasPower(b)
     ? `<div class="band band-${b.color||'white'}">${bicon}<span class="ptext">${powText(b.power)}</span></div>`
     : `<div class="band nopow"><span>No special power.</span></div>`;
-  return `<div class="cardwrap">
+  return `<div class="cardwrap"><div class="cardscale">
     <div class="tiertag" style="background:${TIER_META[b.tier].color}">${b.tier}</div>
     <article class="card" tabindex="0" data-i="${i}">
     <div class="tex"></div>
@@ -371,7 +375,7 @@ function cardHTML(b,i){
     <div class="wing">${ic("wingspan")}${b.wing?b.wing+"cm":"&mdash;"}</div>
     ${band}
     <div class="foot"><span class="flav">${esc(b.flavor||"")}</span></div>
-  </article></div>`;
+  </article></div></div>`;
 }
 
 const FOODS=[{key:"Invertebrate",icon:"invertebrate"},{key:"Seed",icon:"seed"},{key:"Fish",icon:"fish"},{key:"Fruit",icon:"fruit"},{key:"Rodent",icon:"rodent"},{key:"Nectar",icon:"nectar"},{key:"Wild",icon:"wild"}];
@@ -541,7 +545,7 @@ function render(){
         <div class="tierrow">${list.map(b=>{const gi=BIRDS.indexOf(b);
           return `<div class="mini" tabindex="0" data-i="${gi}" title="${esc(b.name)}"><span class="mvp">${b.vp}</span><div class="mart"><img loading="lazy" src="${b.img}" alt="${esc(b.name)}"></div><span class="mn">${esc(b.name)}</span></div>`;}).join("")}</div></div>`;});
     t.innerHTML=html;
-  } else { g.style.zoom="1"; g.innerHTML=sorted(filtered).map(b=>cardHTML(b,BIRDS.indexOf(b))).join(""); fitNames(); layoutGallery(); }
+  } else { g.innerHTML=sorted(filtered).map(b=>cardHTML(b,BIRDS.indexOf(b))).join(""); fitNames(); layoutGallery(); }
 }
 function fitNames(root){
   (root||document).querySelectorAll('.namebar h3').forEach(h=>{
@@ -557,8 +561,8 @@ const MOBILE_BP=640;
 function layoutGallery(){
   if(state.view!=="gallery") return;
   const grid=document.getElementById("gallery");
-  const first=grid.querySelector(".cardwrap");
-  if(!first) return;
+  const scale=grid.querySelector(".cardscale");
+  if(!scale) return;
   const CARDW=256, GAP=22;
   const ps=getComputedStyle(grid.parentElement);  // clientWidth includes padding, so subtract it
   const availW=grid.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
@@ -569,26 +573,26 @@ function layoutGallery(){
   if(!fillMode) COLS=5;
   else if(portraitPhone) COLS=2;
   else COLS=3;                                    // landscape phone: always 3 per row
-  const rowW=COLS*CARDW+(COLS-1)*GAP;            // natural width of one row
-  grid.style.zoom="1";                            // measure at native scale
-  grid.style.width=rowW+"px";
-  grid.style.marginLeft="auto"; grid.style.marginRight="auto";
-  const rowH=first.offsetHeight;                  // badge + gap + card (native)
-  let z;
+  const nativeH=scale.offsetHeight;               // badge + gap + card (transform-independent)
+  const fitW=(availW-1-(COLS-1)*GAP)/(COLS*CARDW);// scale that makes the row fill availW (1px safety)
+  let s;
   if(fillMode){
-    // fill the width with the row (allow modest upscaling); scroll to browse the list.
-    // Small safety margin so the zoomed grid never exceeds the viewport (avoids iOS Safari zoom/viewport overflow).
-    z=Math.max(0.5, Math.min((availW-2)/rowW, 1.4));
+    s=Math.max(0.4, Math.min(fitW, 1.4));         // fill width; allow modest upscaling; scroll vertically
   } else {
-    // Height budget = space below header+controls only. Do NOT use the gallery's live top: the
-    // expandable filter panel sits above the gallery and would otherwise shrink the cards when open.
+    // Height budget = space below header+controls only (NOT the gallery's live top — the filter panel
+    // expands above it and would otherwise shrink the cards when open).
     const headerH=(document.querySelector("header.mast")||{}).offsetHeight||0;
     const controlsH=(document.querySelector(".controls")||{}).offsetHeight||0;
     const refTop=headerH+controlsH+parseFloat(ps.paddingTop);
-    const availH=Math.max(140, window.innerHeight-refTop-12);      // usable height (never negative)
-    z=Math.max(0.2, Math.min(availW/rowW, availH/rowH, 1));         // fit width & height; never upscale
+    const availH=Math.max(140, window.innerHeight-refTop-12);
+    s=Math.max(0.2, Math.min(fitW, availH/nativeH, 1));  // fit width & height; never upscale
   }
-  grid.style.zoom=z;
+  // Scale cards with transform inside fixed-size slots; grid width is the exact pixel width (never > viewport).
+  grid.style.setProperty("--s", s);
+  grid.style.setProperty("--cw", (CARDW*s)+"px");
+  grid.style.setProperty("--ch", (nativeH*s)+"px");
+  grid.style.width=(COLS*CARDW*s+(COLS-1)*GAP)+"px";
+  grid.style.marginLeft="auto"; grid.style.marginRight="auto";
 }
 window.addEventListener("resize", layoutGallery);
 function openModal(i){
