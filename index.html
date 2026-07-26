@@ -127,6 +127,11 @@ select.sort{background:var(--paper-2);border:1px solid var(--line);border-radius
 .subchip.on{background:var(--forest);color:#fff;border-color:var(--forest)}
 .subchip .sc-n{opacity:.6;font-family:var(--mono);font-size:9.5px;margin-left:3px}
 .effdrawer-head .ed-sub{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.04em;margin-left:6px}
+.effdrawer-head .ed-sort{display:inline-flex;gap:4px;margin-left:10px;vertical-align:middle}
+.ed-sortbtn{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--paper-2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:2px 8px;line-height:14px;cursor:pointer}
+.ed-sortbtn:hover{color:var(--ink);border-color:var(--ink-2)}
+.ed-sortbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ed-sortbtn .dir{opacity:.7}
 .efftext-list{display:flex;flex-direction:column;gap:5px;max-height:300px;overflow-y:auto;padding-right:3px}
 .efftext-row{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;background:var(--paper-2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px;color:var(--ink-2);cursor:pointer;font-family:var(--sans);line-height:1.4}
 .efftext-row:hover{border-color:var(--ink-2)}
@@ -135,6 +140,9 @@ select.sort{background:var(--paper-2);border:1px solid var(--line);border-radius
 .efftext-row .et-txt img{height:1.15em;width:auto;vertical-align:-.22em;margin:0 1px}
 .efftext-row .et-n{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px 8px;font-family:var(--mono);font-size:10.5px;color:var(--muted);max-width:44%}
 .efftext-row .etn-t{display:inline-flex;align-items:baseline;gap:2px}
+.efftext-row .et-avg{display:inline-flex;align-items:baseline;gap:3px;padding-left:8px;border-left:1px solid var(--line-2)}
+.efftext-row .et-avgl{font-size:9.5px;opacity:.7}
+.efftext-row.on .et-avg{border-left-color:rgba(255,255,255,.4)}
 .efftext-row .etn-l{font-weight:700}
 .efftext-row.on .et-n{color:#fff}
 .efftext-row.on .etn-l{color:#fff!important}
@@ -572,6 +580,12 @@ function effectsOf(b){
 //  - the birdfeeder "if available" qualifier is dropped.
 //  - card-size threshold ("less than Ncm") -> "small enough" (all thresholds equivalent).
 //  - which bird is targeted ("this/another/any/a bird") -> "a bird" (plural "birds" untouched).
+//  - whose habitat is acted in ("in your habitat" / "in this bird's habitat") -> "in a habitat",
+//    so House Wren joins the other play-an-additional-bird powers.
+//  - which power is repeated ("a brown power on another bird" / "1 [predator] power") -> "a power",
+//    so the whole Repeat-a-power category is one group.
+//  - the optionality marker ("you may X" / "may also X") is dropped, so an optional power groups
+//    with the identically-worded mandatory one (the tuck-a-card-to-lay-an-egg powers).
 //    (Quantities are NOT collapsed — "gain 1 food" and "gain 3 food" stay distinct.)
 const _FOODTOK="(?:seed|fruit|invertebrate|fish|rodent|nectar|wild)";
 function normEffect(t){
@@ -583,8 +597,11 @@ function normEffect(t){
   t=t.replace(/,?\s*if available/gi,"");                                                            // drop birdfeeder "if available"
   t=t.replace(/less than \d+\s*cm/gi,"small enough");                                               // card-size threshold agnostic
   t=t.replace(/\b(?:this|another|any|a)\s+bird\b/gi,"a bird");                                       // bird-target agnostic
-  return t;
-}
+  t=t.replace(/\bin (?:your|a bird's) habitat\b/gi,"in a habitat");                                  // whose habitat, agnostic
+  t=t.replace(/repeat (?:a brown|1 \[predator\]) power(?: on a bird)?/gi,"repeat a power");           // which power kind, agnostic
+  t=t.replace(/\b(?:you\s+)?may\s+(?:also\s+)?/gi,"");                                              // optional == mandatory
+  return t.charAt(0).toUpperCase()+t.slice(1);   // re-capitalize: dropping a leading "You may " must
+}                                               // leave the same key as the mandatory phrasing
 const RA=k=>[Math.min.apply(0,BIRDS.map(b=>b[k]||0)),Math.max.apply(0,BIRDS.map(b=>b[k]||0))];
 let R_VP=[0,0], R_EGG=[0,0], R_WING=[0,0];  // assigned in initApp() once BIRDS is decrypted
 let state={view:"gallery",q:"",tiers:new Set(),habs:new Set(),sortKey:"rank",sortDir:1,
@@ -897,7 +914,7 @@ function buildEffects(){
   EFFECT_TAX.forEach(cat=>{
     if(!EFFCNT[cat.key]) return;
     // every unique effect text in this category, most-common first (stash for the drawer)
-    cat._texts=Object.entries(texts[cat.key]||{}).map(([text,o])=>({text,n:o.n,tiers:o.tiers}))
+    cat._texts=Object.entries(texts[cat.key]||{}).map(([text,o])=>({text,n:o.n,tiers:o.tiers,avg:avgTier(o.tiers)}))
       .sort((a,b)=>b.n-a.n||a.text.localeCompare(b.text));
     const box=document.createElement("div"); box.className="effcat"; box.dataset.cat=cat.key;
     const tog=document.createElement("button"); tog.className="effcat-tog";
@@ -929,19 +946,56 @@ function tierBreakdown(tiers){
   return ETIERS.filter(tr=>tiers[tr.key]).map(tr=>
     '<span class="etn-t">'+tiers[tr.key]+'<span class="etn-l" style="color:'+tr.color+'">'+tr.key+'</span></span>').join("");
 }
+// "Power" of an effect = mean tier index (S=0 … F=5) of the birds that have it, so
+// LOWER is stronger. null when none of them are ranked.
+function avgTier(tiers){
+  let s=0,n=0;
+  for(const k in (tiers||{})){const o=ETIER_ORDER[k]; if(o!=null){s+=o*tiers[k];n+=tiers[k];}}
+  return n?s/n:null;
+}
+// the average rendered as just the nearest tier letter (coloured), labelled "avg:" —
+// the raw mean stays internal, it only drives the sort
+function avgTierHTML(avg){
+  const tr=avg==null?null:ETIERS[Math.max(0,Math.min(ETIERS.length-1,Math.round(avg)))];
+  return '<span class="et-avg"><span class="et-avgl">avg:</span><span class="etn-l" style="color:'+
+         (tr?tr.color:"var(--muted)")+'">'+(tr?tr.ab:"&ndash;")+'</span></span>';
+}
+// drawer ordering: by bird count, or by "power" (average tier). dir 1 = ascending.
+let effSort="n", effDir=-1;
+const EFF_SORTS=[{key:"n",label:"Birds"},{key:"power",label:"Power"}];
+function sortedEffTexts(list){
+  const arr=(list||[]).slice();
+  if(effSort==="power") arr.sort((a,b)=>{
+    if((a.avg==null)!==(b.avg==null)) return a.avg==null?1:-1;      // unranked always last
+    if(a.avg==null) return b.n-a.n||a.text.localeCompare(b.text);
+    return (a.avg-b.avg)*effDir||b.n-a.n||a.text.localeCompare(b.text);
+  });
+  else arr.sort((a,b)=>(a.n-b.n)*effDir||a.text.localeCompare(b.text));
+  return arr;
+}
 // render the single sub-effect drawer for the expanded category (no reflow of chips)
 function renderEffDrawer(){
   const d=document.getElementById("effdrawer");
   const cat=effOpen&&EFFECT_TAX.find(c=>c.key===effOpen);
   if(!cat){ d.hidden=true; d.innerHTML=""; return; }
-  const list=cat._texts||[];
+  const list=sortedEffTexts(cat._texts);
   const rows=list.map((e,i)=>'<button class="efftext-row'+(state.effectTexts.has(e.text)?" on":"")+'" data-idx="'+i+'">'+
-    '<span class="et-txt">'+powText(e.text)+'</span><span class="et-n">'+tierBreakdown(e.tiers)+'</span></button>').join("");
+    '<span class="et-txt">'+powText(e.text)+'</span><span class="et-n">'+tierBreakdown(e.tiers)+avgTierHTML(e.avg)+'</span></button>').join("");
+  const sortBtns=EFF_SORTS.map(s=>'<button class="ed-sortbtn'+(effSort===s.key?" on":"")+'" data-esort="'+s.key+
+    '" title="'+(s.key==="power"?"average tier of the birds with this power":"number of birds with this power")+
+    '">'+s.label+(effSort===s.key?' <span class="dir">'+(effDir===1?"&uarr;":"&darr;")+"</span>":"")+"</button>").join("");
   d.innerHTML='<div class="effdrawer-inner"><div class="effdrawer-head"><span>Effects &middot; <b>'+cat.label+
-    '</b> <span class="ed-sub">'+list.length+' unique</span></span><button class="effdrawer-x" aria-label="Close">&times;</button></div>'+
+    '</b> <span class="ed-sub">'+list.length+' unique</span><span class="ed-sort">'+sortBtns+'</span></span>'+
+    '<button class="effdrawer-x" aria-label="Close">&times;</button></div>'+
     '<div class="efftext-list">'+rows+'</div></div>';
   d.hidden=false;
   d.querySelector(".effdrawer-x").onclick=()=>{effOpen=null;renderEffDrawer();refreshEffChips();};
+  d.querySelectorAll(".ed-sortbtn").forEach(btn=>btn.onclick=()=>{
+    const k=btn.dataset.esort;
+    if(effSort===k) effDir=-effDir;                  // re-click flips the direction
+    else {effSort=k; effDir=k==="power"?1:-1;}       // strongest first / most birds first
+    renderEffDrawer();
+  });
   d.querySelectorAll(".efftext-row").forEach(row=>row.onclick=()=>{
     const t=list[+row.dataset.idx].text;
     state.effectTexts.has(t)?state.effectTexts.delete(t):state.effectTexts.add(t);
