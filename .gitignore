@@ -1,0 +1,20 @@
+# --- Local-only, never published ---------------------------------------------
+# 221 MB of high-resolution recreated card art. It is the pre-encryption source
+# for the encrypted BIRDS payload already baked into index.html, and it is
+# copyrighted material -- it stays on local disk and out of this public repo.
+bird-cutouts/
+
+# 18 MB copyrighted publisher PDF.
+WS_Rulebook_r23-LR.pdf
+
+# --- Build artifacts ---------------------------------------------------------
+# inject.py's output. The published copy of it is index.html (see README).
+wingspan-guide.html
+# inject.py's rollback copy of a pre-injection guide.
+wingspan-guide.html.bak
+
+__pycache__/
+*.pyc
+
+# --- Machine-local -----------------------------------------------------------
+.claude/settings.local.json
