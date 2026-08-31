@@ -300,6 +300,165 @@ footer .cred{font-family:var(--mono);font-size:11px;margin-top:10px}
 body.locked{overflow:hidden}
 </style></head><body class="locked">
 
+<!-- BEGIN Ethan Rankings styles -->
+<style>
+/* ---- Ethan Rankings additions -------------------------------------------------
+   Reuses the guide's own tokens and idioms so the new controls read as part of the
+   page rather than bolted on. Note the guide has NO --card or --accent variable: its
+   surfaces are --paper / --paper-2 / --card-bg, its active-control pattern is
+   `background:var(--ink); color:var(--paper)`, and its accent is --forest. Using
+   var(--card) here silently produced invisible text on the first pass.               */
+
+/* Ranking switch: same pill shape and mono caps as the neighbouring view toggle, so
+   the two read as siblings. */
+.rankpick{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;flex:0 0 auto}
+.rankpick button{background:transparent;border:0;padding:8px 14px;font-family:var(--mono);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);
+  cursor:pointer;white-space:nowrap}
+.rankpick button.on{background:var(--ink);color:var(--paper)}
+
+.roundpick{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+.roundpick button{appearance:none;width:27px;height:27px;border:1px solid var(--line);
+  border-radius:999px;background:var(--paper-2);color:var(--ink-2);
+  font-family:var(--mono);font-size:12px;cursor:pointer;padding:0}
+.roundpick button:hover{border-color:var(--ink-2);color:var(--ink)}
+.roundpick button.on{background:var(--forest);border-color:var(--forest);color:#fff}
+
+/* The resource panel: the model's exposed guts, so it sits on a recessed surface
+   rather than competing with the cards. */
+.evpanel{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 16px;
+  background:var(--paper-2)}
+.evhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.evreset{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);
+  border-radius:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  padding:6px 10px;cursor:pointer}
+.evreset:hover{color:var(--ink);border-color:var(--ink-2)}
+
+.evgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px 20px}
+.evrow{display:grid;grid-template-columns:98px 1fr 58px;align-items:center;gap:8px;cursor:help}
+.evrow.evfixed{opacity:.55}
+.evk{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink-2)}
+.evmod{color:var(--forest);font-size:9px;vertical-align:middle}
+.evpin{font-size:11px;color:var(--muted);font-style:italic;grid-column:2/4}
+.evslide{width:100%;accent-color:var(--forest);height:16px;margin:0}
+.evnum{width:100%;font-family:var(--mono);font-size:11px;color:var(--ink);
+  background:var(--paper);border:1px solid var(--line);border-radius:6px;
+  padding:4px 5px;text-align:right}
+
+/* The read-only values table that replaced the sliders. The column for the round you are
+   looking at is picked out, because that is the only one actually in use. */
+.evvals{width:100%;border-collapse:collapse;font-size:11.5px;margin:2px 0 10px}
+.evvals th{text-align:left;font-weight:600;color:var(--ink-2);font-size:10px;
+  letter-spacing:.06em;text-transform:uppercase;padding:3px 10px 3px 0;white-space:nowrap}
+.evvals td{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;
+  padding:3px 10px 3px 0;width:56px;color:var(--ink-2)}
+.evvals td.evnow{color:var(--ink);font-weight:700;background:var(--grpA);border-radius:3px}
+.evhint{display:block;font-size:10.5px;opacity:.8;font-style:italic;margin-top:2px}
+
+.evtable{margin-top:10px;border-collapse:collapse;font-family:var(--mono);font-size:10.5px;
+  color:var(--muted)}
+.evtable th,.evtable td{padding:2px 10px 2px 0;text-align:right;font-weight:400}
+.evtable th{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.evtable tr td:first-child,.evtable tr th:first-child{text-align:left;min-width:88px}
+.evtable td.evnow{color:var(--ink);font-weight:700}
+
+/* Score pill beside the tier badge on each card. Uses the same container-query units
+   as .tiertag so it scales with the card instead of fighting it. */
+.evtag{font-family:var(--mono);font-size:3.516cqw;letter-spacing:.06em;font-weight:700;
+  color:var(--paper);background:var(--ink);padding:1.758cqw 3.6cqw;border-radius:999px;
+  border:1px solid rgba(255,255,255,.2);white-space:nowrap;
+  box-shadow:0 2px 6px rgba(35,49,44,.2)}
+.evtag.neg{background:var(--muted);color:var(--paper)}
+
+/* The score bubble is a button, so it needs to look pressable. */
+.evtag{cursor:pointer;appearance:none;line-height:1.35}
+.evtag:hover{filter:brightness(1.15)}
+.evtag:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+.evtag[aria-expanded="true"]{background:var(--forest)}
+
+/* Line-by-line arithmetic popover, anchored to the bubble that opened it. */
+.evpop{position:fixed;z-index:9000;width:min(480px,calc(100vw - 16px));
+  max-height:min(70vh,620px);overflow:auto;background:var(--paper-2);
+  border:1px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);
+  padding:12px 14px 10px}
+.evpop-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:9px}
+.evpop-head b{font-family:var(--serif);font-size:17px;font-weight:600;display:block;
+  line-height:1.15}
+.evpop-tot{font-family:var(--mono);font-size:14px;font-weight:700;
+  font-variant-numeric:tabular-nums;margin-left:4px}
+.evpop-sub{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);margin-top:3px}
+.evpop-x{margin-left:auto;appearance:none;border:1px solid var(--line);background:transparent;
+  color:var(--muted);border-radius:999px;width:24px;height:24px;font-size:15px;
+  line-height:1;cursor:pointer;flex:0 0 auto}
+.evpop-x:hover{color:var(--ink);border-color:var(--ink-2)}
+
+.evpop-t{width:100%;border-collapse:collapse;font-size:12.5px}
+.evpop-t td{padding:3px 0;vertical-align:baseline}
+.evpop-t td.l{white-space:nowrap;padding-right:8px;padding-left:9px}
+/* The equation column: figures and units only, so it sets in the mono face and never
+   needs to wrap. */
+.evpop-t td.d{color:var(--muted);font-size:9.5px;font-family:var(--mono);
+  font-variant-numeric:tabular-nums;text-align:right;padding-right:8px;
+  line-height:1.3}
+/* A BLOCK header owns everything down to the next one -- the model reads
+   PLAY REWARD + ACTIVATE REWARD - COST TO PLAY, and so does the breakdown. */
+.evpop-t tr.blk td{border-top:1px solid var(--ink-2);padding-top:10px;
+  padding-bottom:1px;font-weight:700}
+.evpop-t tr.blk td.l{padding-left:0;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.evpop-t tr.blk td.v{font-size:12.5px;font-weight:700}
+.evpop-t tr.blk.first td{border-top:0;padding-top:0}
+.evpop-t td.v{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:12px;
+  font-variant-numeric:tabular-nums;width:56px}
+/* A section header owns the rows indented beneath it. */
+.evpop-t tr.sec td{padding-top:6px;font-weight:600}
+.evpop-t tr.sec td.l{font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase}
+.evpop-t tr.subrow td{padding-top:1px;padding-bottom:1px}
+.evpop-t tr.subrow td.l{padding-left:23px;color:var(--ink-2);font-size:11.5px}
+.evpop-t tr.subrow td.v{color:var(--ink-2);font-size:11px}
+.evpop-t tr.subrow.dim td{opacity:.5}
+/* A term smaller than a quarter point still gets a line, at +0.00, so the column
+   adds up -- dimmed, because the page cannot resolve it. */
+.evpop-t tr.dim td{opacity:.5}
+/* Pinned to the bottom of the scroll area: a long breakdown must not push the total out
+   of sight. */
+.evpop-t tr.tot td{border-top:2px solid var(--ink);padding-top:7px;font-size:15px;
+  font-weight:700;position:sticky;bottom:0;background:var(--paper-2)}
+.evpop-t tr.tot td.l{font-family:var(--serif);padding-left:0}
+.evpop-t tr.tot td.v{font-size:15px}
+
+.evpop-foot{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted)}
+
+/* Modal breakdown. */
+.evrounds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.evchip{border:1px solid var(--line);border-radius:999px;padding:4px 9px;
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-2);white-space:nowrap}
+.evchip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.evbreak{border-collapse:collapse;width:100%;font-size:13px}
+.evbreak td{padding:4px 0;border-bottom:1px solid var(--line-2);vertical-align:top}
+.evbreak td:nth-child(2){text-align:right;width:62px;font-family:var(--mono);
+  font-weight:700;font-variant-numeric:tabular-nums;padding-right:2px}
+.evbreak td.evnote{color:var(--muted);font-size:11px;padding-left:14px;font-style:italic;width:50%}
+.evpos{color:var(--forest)}
+.evneg{color:var(--rust)}
+.evbreak tr.evtot td{border-bottom:0;border-top:2px solid var(--ink);
+  font-size:14.5px;padding-top:7px;color:var(--ink)}
+.evbreak tr.evtot td.evnote{color:var(--muted);font-size:11px}
+.evnotes{margin:9px 0 0;font-size:11.5px;color:var(--muted)}
+
+@media (max-width:700px){
+  .evrow{grid-template-columns:84px 1fr 52px}
+  .evgrid{grid-template-columns:1fr}
+  .evtable{font-size:9.5px}
+  .rankpick button{padding:8px 10px;letter-spacing:.05em}
+}
+</style>
+<!-- END Ethan Rankings styles -->
 <div id="gate">
   <div class="gate-card">
     <!-- a div, not a p: _gateWorking()/_gateReset() address the notice via `.gate-card > p` -->
@@ -322,6 +481,8 @@ body.locked{overflow:hidden}
 
 <div class="controls"><div class="wrap">
   <div class="controls-inner">
+    <div class="rankpick"><button id="rkEarly" class="on">Tuck and Cache</button><button id="rkEthan">Ethan Rankings</button></div>
+    <div class="roundpick" id="roundPick" hidden><span class="filt-lab">Round</span><button data-r="1" class="on">1</button><button data-r="2">2</button><button data-r="3">3</button><button data-r="4">4</button></div>
     <div class="viewtoggle"><button id="viewGallery" class="on">Gallery</button><button id="viewTier">Tier list</button></div>
     <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input id="q" type="search" placeholder="Search" aria-label="Search birds"></div>
@@ -343,6 +504,7 @@ body.locked{overflow:hidden}
   </div>
 </div>
 
+<div class="wrap"><div class="evpanel" id="evPanel" hidden></div></div>
 <main class="wrap"><div id="gallery" class="grid"></div><div id="tierview" style="display:none"></div>
   <div id="empty" class="empty" style="display:none">No birds match those filters.</div></main>
 
@@ -361,14 +523,22 @@ const ETIERS=[
   {key:"D",ab:"D",label:"D",color:TIER_PALETTE.D},{key:"F",ab:"F",label:"F",color:TIER_PALETTE.F}];
 const ETIER_ORDER={};ETIERS.forEach((t,i)=>ETIER_ORDER[t.key]=i);
 const ETIER_META={};ETIERS.forEach(t=>ETIER_META[t.key]=t);
-// Single ranking used site-wide: the early-game tiers (S..F). The old General ranking
-// and its toggle/trend-arrow were removed; only b.etier drives badges/filter/sort/grouping.
-const RANKING={key:"early",label:"Early game",field:"etier",tiers:ETIERS,order:ETIER_ORDER,meta:ETIER_META,
-               tierLabel:tr=>tr.ab, bandLabel:tr=>tr.ab};
-function RK(){return RANKING;}                                          // (kept for existing call sites)
-function tierOf(b){return b.etier;}                                     // bird's early-game tier letter
-function tordOf(b){const o=ETIER_ORDER[b.etier];return o==null?99:o;}   // sort index (unranked last)
-function tierMetaOf(b){return ETIER_META[b.etier]||{color:"#8a8a8a"};}  // tier colour meta (fallback grey)
+// TWO rankings share this S..F scale and all of the rendering below it:
+//   "early" -- the imported Tuck and Cache tier list, keyed off b.etier
+//   "ethan" -- computed expected VP for the selected round (see the Ethan
+//              Rankings block further down), bucketed by fixed VP thresholds
+// Everything downstream goes through tierOf/tordOf/tierMetaOf/RK(), so making
+// just these four ranking-aware switches the entire page over.
+const RANKINGS={
+  early:{key:"early",label:"Tuck and Cache",field:"etier",tiers:ETIERS,order:ETIER_ORDER,
+         meta:ETIER_META,tierLabel:tr=>tr.ab,bandLabel:tr=>tr.ab},
+  ethan:{key:"ethan",label:"Ethan Rankings",field:"evtier",tiers:ETIERS,order:ETIER_ORDER,
+         meta:ETIER_META,tierLabel:tr=>tr.ab,bandLabel:tr=>tr.ab}};
+const RANKING=RANKINGS.early;                                           // (kept for existing call sites)
+function RK(){return RANKINGS[state.ranking]||RANKINGS.early;}
+function tierOf(b){return isEthan()?evTierOf(b):b.etier;}               // active ranking's tier letter
+function tordOf(b){const o=ETIER_ORDER[tierOf(b)];return o==null?99:o;} // sort index (unranked last)
+function tierMetaOf(b){return ETIER_META[tierOf(b)]||{color:"#8a8a8a"};}// tier colour meta (fallback grey)
 // Early-game tier map: bird name -> letter. Applied to BIRDS by normalized name in applyEtier().
 const ETIER={
   "Killdeer":"S","Franklin's Gull":"S","Common Raven":"S","Chihuahuan Raven":"S",
@@ -422,6 +592,1468 @@ function applyEtier(){
   if(miss.length) console.warn("[etier] "+miss.length+" bird(s) with no early-game tier:",miss);
   if(unmatched.length) console.warn("[etier] "+unmatched.length+" map entr(ies) matched no bird:",unmatched);
 }
+/* ==== BEGIN Ethan Rankings (generated by model/inject.py) ==== */
+/* Generated by model/compile_specs.py -- do not hand-edit.
+   EV_PARAMS: model constants and the resource-slider defaults.
+   EV_BIRDS:  one effect spec per core bird, keyed by the same id as TIER_RANK.
+   Scoring itself runs in evScore() in the page, so the sliders are live. */
+const EV_PARAMS={"resources":{"egg":[1.0,1.0,1.0,1.0],"cachedFood":[1.0,1.0,1.0,1.0],"tuckedCard":[1.0,1.0,1.0,1.0],"action":[2.0,2.5,3.0,3.5],"food":[2.0,1.5,1.0,0.5],"card":[2.0,1.5,1.0,0.5],"bonusDraw":[2.0,2.25,2.5,2.75],"foodGain":[2.0,1.5,1.0,0.5],"cardGain":[2.0,1.5,1.0,0.5]},"turns":[8,7,6,5],"nPlay":[2.6,2.4,1.9,1.1],"U":{"forest":[2.4,1.8,1.4,1.0],"grassland":[1.1,1.4,1.6,2.1],"wetland":[1.9,1.4,1.1,0.8]},"habitats":["forest","grassland","wetland"],"eggCost":[0.0,0.55,0.95,1.05],"availFeeder":{"forest":{"seed":1.0,"invertebrate":1.0,"fish":1.0,"rodent":1.0,"fruit":1.0},"other":{"seed":1.0,"invertebrate":1.0,"fish":1.0,"rodent":1.0,"fruit":1.0}},"pPred":{"forest":{"seed":[0.4723,0.439,0.4123,0.379],"invertebrate":[0.4723,0.439,0.4123,0.379],"fish":[0.2789,0.2623,0.2489,0.2306],"rodent":[0.2789,0.2623,0.2489,0.2306],"fruit":[0.2789,0.2623,0.2489,0.2306]},"other":{"seed":[0.479,0.479,0.479,0.479],"invertebrate":[0.479,0.479,0.479,0.479],"fish":[0.2823,0.2823,0.2823,0.2823],"rodent":[0.2823,0.2823,0.2823,0.2823],"fruit":[0.2823,0.2823,0.2823,0.2823]}},"pPredRetired":{"forest":{"rodent":0.0,"fish":0.0,"fruit":0.0,"seed":0.0,"invertebrate":0.0},"other":{"rodent":0.0,"fish":0.0,"fruit":0.0,"seed":0.0,"invertebrate":0.0}},"diePWmean":3.28,"dieP":{"seed":0.3333333333333333,"invertebrate":0.3333333333333333,"fish":0.16666666666666666,"rodent":0.16666666666666666,"fruit":0.16666666666666666},"gates":{"hand":[1.0,1.0,1.0,1.0],"spareEgg":[1.0,1.0,1.0,1.0],"spareFood":[1.0,1.0,1.0,1.0],"rightmost":[1.0,1.0,1.0,1.0],"openColumn":[1.0,1.0,1.0,1.0]},"gateRow":{"spareEgg":"grassland","spareFood":"forest","hand":"wetland"},"gatesInRow":{"spareEgg":[1.0,1.0,1.0,1.0],"spareFood":[1.0,1.0,1.0,1.0],"hand":[1.0,1.0,1.0,1.0]},"foodNeed":[16.8,11.3,6.3,2.3],"cardNeed":[10.0,6.8,3.8,1.4],"nativeRow":{"food":"forest","egg":"grassland","card":"wetland"},"offRowNeed":{"food":[16.8,11.3,6.3,2.3],"card":[10.0,6.8,3.8,1.4],"egg":[4.28,4.28,2.96,1.16]},"offRowSameRowWeight":{"food":0.0,"card":0.0,"egg":0.0},"offRowReliability":{"brown":1.0,"pink":0.45,"white":0.7,"none":0.0},"eggsPerActionBase":[2.0,2.05,2.1,2.3],"foodPerAction":[1.1,1.6,2.0,2.3],"cardPerAction":[1.1,1.5,1.7,1.9],"rowSlots":5,"freedToGrassland":0.55,"rowDepthGain":[0.0,0.0,0.0,0.0],"rowConsolScale":1.0,"eggFrictionThis":0.92,"eggRecycle":[2.4,2.4,1.6,0.6],"eggFeePerRound":[0.0,1.32,1.8,1.16],"eggFrictionAny":0.95,"nBirds":[2.0,4.2,6.2,7.9],"nestShare":{"bowl":0.25,"cavity":0.24,"ground":0.19,"platform":0.13,"star":0.19},"gammaCap":[0.0,0.0,0.0,0.0],"eggFill":[0.5,0.25,0.25,0.25],"rho":0.35,"nOpponents":2,"drawTrayPremium":[2.138,1.868,2.011,2.537],"drawFilterValue":0.25,"moveBirdValue":0.15,"tradeWildValue":0.12,"repeatBrownBest":[0.7,0.9,1.0,1.1],"repeatBrownP":[0.35,0.65,0.8,0.85],"repeatPredBest":[0.4,0.55,0.65,0.7],"repeatPredP":[0.2,0.35,0.45,0.5],"catchupP":[0.45,0.4,0.38,0.35],"playExtra":{"face":4.2,"engine":[2.6,1.9,1.2,0.6],"foodCost":2.1,"eggCost":[0.9,0.9,0.8,0.4],"feas":[0.6,0.65,0.58,0.42]},"pink":{"food":[3.27,2.51,1.97,1.44],"eggs":[1.64,2.02,2.22,2.66],"cards":[2.67,2.02,1.6,1.18],"play_any":[3.48,3.18,2.56,1.57],"play_hab":[1.56,1.43,1.14,0.67],"pred":[0.63,0.96,1.08,0.97],"tuck":[0.75,1.06,1.17,1.04],"food_rodent":[1.18,0.9,0.71,0.52]},"tierThresholds":[["S",14.5],["A",9.5],["B",5.5],["C",3.75],["D",1.5],["F",-99]]};
+const EV_BIRDS=[{"id":2,"name":"Acorn Woodpecker","color":"brown","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_or_cache","n":1,"food":"seed","src":"feeder"}]},{"id":3,"name":"American Avocet","color":"pink","vp":6,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":"eggs","atoms":[{"a":"lay_egg","n":1,"tgt":"nest:ground"}]},{"id":4,"name":"American Bittern","color":"brown","vp":7,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"catchup","n":1,"kind":"card","hab":"wetland"}]},{"id":5,"name":"American Coot","color":"brown","vp":3,"foodCost":2,"wild":1,"either":false,"eggLimit":5,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"draw","n":1,"src":"deck"}}]},{"id":6,"name":"American Crow","color":"brown","vp":4,"foodCost":1,"wild":1,"either":false,"eggLimit":2,"nest":"platform","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"trade_egg_food","nEgg":1,"nFood":1,"food":"wild"}]},{"id":7,"name":"American Goldfinch","color":"white","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["grassland"],"trigger":null,"atoms":[{"a":"gain_food","n":3,"food":"seed","src":"supply"}]},{"id":8,"name":"American Kestrel","color":"brown","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"cavity","hab":["grassland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"rodent","payout":"cache"}]},{"id":9,"name":"American Oystercatcher","color":"white","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"draft","n":1}]},{"id":10,"name":"American Redstart","color":"brown","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_die","n":1}]},{"id":11,"name":"American Robin","color":"brown","vp":1,"foodCost":1,"wild":0,"either":true,"eggLimit":4,"nest":"bowl","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"draw","n":1,"src":"deck"}}]},{"id":12,"name":"American White Pelican","color":"brown","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":1,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"discard_food_tuck","food":"fish","nFood":1,"nCard":2}]},{"id":13,"name":"American Woodcock","color":"none","vp":9,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["forest","grassland"],"trigger":null,"atoms":[]},{"id":14,"name":"Anhinga","color":"brown","vp":6,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"fish","payout":"cache"}]},{"id":15,"name":"Anna's Hummingbird","color":"brown","vp":4,"foodCost":1,"wild":1,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"each_player_die","n":1}]},{"id":16,"name":"Ash-Throated Flycatcher","color":"white","vp":4,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"cavity","hab":["grassland"],"trigger":null,"atoms":[{"a":"lay_each_nest","n":1,"nest":"cavity"}]},{"id":17,"name":"Atlantic Puffin","color":"white","vp":8,"foodCost":3,"wild":0,"either":false,"eggLimit":1,"nest":"wild","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":19,"name":"Baird's Sparrow","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"lay_egg","n":1,"tgt":"any"}]},{"id":20,"name":"Bald Eagle","color":"white","vp":9,"foodCost":3,"wild":0,"either":false,"eggLimit":1,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"gain_all_feeder","food":"fish"}]},{"id":21,"name":"Baltimore Oriole","color":"brown","vp":9,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"wild","hab":["forest"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"food","food":"fruit"}]},{"id":22,"name":"Barn Owl","color":"brown","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"cavity","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"rodent","payout":"cache"}]},{"id":23,"name":"Barn Swallow","color":"brown","vp":1,"foodCost":1,"wild":0,"either":false,"eggLimit":3,"nest":"wild","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"draw","n":1,"src":"deck"}}]},{"id":24,"name":"Barred Owl","color":"brown","vp":3,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.6944}]},{"id":25,"name":"Barrow's Goldeneye","color":"pink","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"cavity","hab":["wetland"],"trigger":"eggs","atoms":[{"a":"lay_egg","n":1,"tgt":"nest:cavity"}]},{"id":26,"name":"Bell's Vireo","color":"white","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"wild","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":27,"name":"Belted Kingfisher","color":"pink","vp":4,"foodCost":2,"wild":1,"either":false,"eggLimit":4,"nest":"wild","hab":["wetland"],"trigger":"play_hab","atoms":[{"a":"gain_food","n":1,"food":"fish","src":"supply"}]},{"id":28,"name":"Bewick's Wren","color":"brown","vp":4,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"cavity","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"move_bird"}]},{"id":30,"name":"Black Skimmer","color":"brown","vp":6,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"fish","payout":"cache"}]},{"id":31,"name":"Black Tern","color":"brown","vp":4,"foodCost":1,"wild":0,"either":true,"eggLimit":2,"nest":"wild","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_filter","n":1,"discard":1}]},{"id":32,"name":"Black Vulture","color":"pink","vp":2,"foodCost":0,"wild":0,"either":false,"eggLimit":1,"nest":"cavity","hab":["forest"],"trigger":"pred","atoms":[{"a":"gain_die","n":1}]},{"id":34,"name":"Black-Bellied Whistling-Duck","color":"brown","vp":2,"foodCost":2,"wild":0,"either":false,"eggLimit":5,"nest":"cavity","hab":["wetland"],"trigger":null,"atoms":[{"a":"discard_food_tuck","food":"seed","nFood":1,"nCard":2}]},{"id":35,"name":"Black-Billed Magpie","color":"pink","vp":3,"foodCost":2,"wild":2,"either":false,"eggLimit":3,"nest":"wild","hab":["grassland"],"trigger":"pred","atoms":[{"a":"gain_die","n":1}]},{"id":36,"name":"Black-Chinned Hummingbird","color":"brown","vp":4,"foodCost":1,"wild":1,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"food","food":"fruit"}]},{"id":37,"name":"Black-Crowned Night-Heron","color":"brown","vp":9,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"trade_egg_food","nEgg":1,"nFood":1,"food":"wild"}]},{"id":39,"name":"Black-Necked Stilt","color":"white","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw","n":2,"src":"deck"}]},{"id":42,"name":"Blue Grosbeak","color":"brown","vp":4,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"move_bird"}]},{"id":43,"name":"Blue Jay","color":"brown","vp":3,"foodCost":2,"wild":1,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_or_cache","n":1,"food":"seed","src":"feeder"}]},{"id":44,"name":"Blue-Gray Gnatcatcher","color":"brown","vp":1,"foodCost":1,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_food","n":1,"food":"invertebrate","src":"supply"}]},{"id":45,"name":"Blue-Winged Warbler","color":"none","vp":8,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest","grassland"],"trigger":null,"atoms":[]},{"id":47,"name":"Bobolink","color":"white","vp":4,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"lay_each_nest","n":1,"nest":"ground"}]},{"id":49,"name":"Brant","color":"white","vp":3,"foodCost":2,"wild":1,"either":false,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw","n":3,"src":"tray"}]},{"id":50,"name":"Brewer's Blackbird","color":"brown","vp":3,"foodCost":2,"wild":1,"either":false,"eggLimit":3,"nest":"bowl","hab":["grassland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"lay_egg","n":1,"tgt":"this"}}]},{"id":51,"name":"Broad-Winged Hawk","color":"brown","vp":4,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["forest"],"trigger":null,"atoms":[{"a":"pred_dice","food":"rodent","payout":"cache"}]},{"id":52,"name":"Bronzed Cowbird","color":"pink","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":0,"nest":"none","hab":["grassland"],"trigger":"eggs","atoms":[{"a":"lay_egg","n":1,"tgt":"nest:bowl"}]},{"id":53,"name":"Brown Pelican","color":"white","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"gain_food","n":3,"food":"fish","src":"supply"}]},{"id":54,"name":"Brown-Headed Cowbird","color":"pink","vp":3,"foodCost":1,"wild":0,"either":false,"eggLimit":0,"nest":"none","hab":["grassland"],"trigger":"eggs","atoms":[{"a":"lay_egg","n":1,"tgt":"nest:bowl"}]},{"id":56,"name":"Burrowing Owl","color":"brown","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"wild","hab":["grassland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"rodent","payout":"cache"}]},{"id":57,"name":"Bushtit","color":"brown","vp":2,"foodCost":2,"wild":0,"either":false,"eggLimit":5,"nest":"wild","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"lay_egg","n":1,"tgt":"this"}}]},{"id":58,"name":"California Condor","color":"white","vp":1,"foodCost":0,"wild":0,"either":false,"eggLimit":1,"nest":"ground","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":59,"name":"California Quail","color":"brown","vp":3,"foodCost":3,"wild":0,"either":false,"eggLimit":6,"nest":"ground","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"lay_egg","n":1,"tgt":"this"}]},{"id":60,"name":"Canada Goose","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"ground","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"discard_food_tuck","food":"seed","nFood":1,"nCard":2}]},{"id":61,"name":"Canvasback","color":"brown","vp":4,"foodCost":2,"wild":1,"either":false,"eggLimit":4,"nest":"wild","hab":["wetland"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"card","food":null}]},{"id":62,"name":"Carolina Chickadee","color":"brown","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"cache","n":1,"food":"seed","src":"supply"}]},{"id":63,"name":"Carolina Wren","color":"white","vp":1,"foodCost":1,"wild":0,"either":true,"eggLimit":5,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"draw","n":2,"src":"deck"}]},{"id":65,"name":"Cassin's Finch","color":"white","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":66,"name":"Cassin's Sparrow","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"lay_egg","n":1,"tgt":"any"}]},{"id":67,"name":"Cedar Waxwing","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"gain_food","n":1,"food":"fruit","src":"supply"}}]},{"id":68,"name":"Cerulean Warbler","color":"white","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":70,"name":"Chestnut-Collared Longspur","color":"white","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":71,"name":"Chihuahuan Raven","color":"brown","vp":4,"foodCost":3,"wild":2,"either":false,"eggLimit":3,"nest":"platform","hab":["grassland"],"trigger":null,"atoms":[{"a":"trade_egg_food","nEgg":1,"nFood":2,"food":"wild"}]},{"id":72,"name":"Chimney Swift","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"wild","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"move_bird"}]},{"id":73,"name":"Chipping Sparrow","color":"brown","vp":1,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"bowl","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"lay_egg","n":1,"tgt":"any"}]},{"id":74,"name":"Clark's Grebe","color":"brown","vp":5,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"wild","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_filter","n":1,"discard":1}]},{"id":75,"name":"Clark's Nutcracker","color":"brown","vp":5,"foodCost":3,"wild":1,"either":false,"eggLimit":2,"nest":"platform","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_or_cache","n":1,"food":"seed","src":"feeder"}]},{"id":83,"name":"Common Grackle","color":"brown","vp":3,"foodCost":2,"wild":1,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"lay_egg","n":1,"tgt":"this"}}]},{"id":86,"name":"Common Loon","color":"brown","vp":6,"foodCost":2,"wild":1,"either":false,"eggLimit":1,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"catchup","n":1,"kind":"card","hab":"wetland"}]},{"id":87,"name":"Common Merganser","color":"brown","vp":5,"foodCost":2,"wild":1,"either":false,"eggLimit":4,"nest":"cavity","hab":["wetland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"fish","payout":"cache"}]},{"id":89,"name":"Common Nighthawk","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"move_bird"}]},{"id":91,"name":"Common Raven","color":"brown","vp":5,"foodCost":3,"wild":2,"either":false,"eggLimit":2,"nest":"platform","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"trade_egg_food","nEgg":1,"nFood":2,"food":"wild"}]},{"id":94,"name":"Common Yellowthroat","color":"brown","vp":1,"foodCost":1,"wild":0,"either":false,"eggLimit":4,"nest":"bowl","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_filter","n":2,"discard":1}]},{"id":95,"name":"Cooper's Hawk","color":"brown","vp":3,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["forest"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.6944}]},{"id":97,"name":"Dark-Eyed Junco","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"ground","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"gain_food","n":1,"food":"seed","src":"supply"}}]},{"id":98,"name":"Dickcissel","color":"brown","vp":4,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"lay_egg","n":1,"tgt":"this"}}]},{"id":99,"name":"Double-Crested Cormorant","color":"brown","vp":3,"foodCost":2,"wild":1,"either":false,"eggLimit":3,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"discard_food_tuck","food":"fish","nFood":1,"nCard":2}]},{"id":100,"name":"Downy Woodpecker","color":"white","vp":3,"foodCost":1,"wild":0,"either":true,"eggLimit":2,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"play_extra","hab":"forest"}]},{"id":102,"name":"Eastern Bluebird","color":"white","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":5,"nest":"cavity","hab":["grassland"],"trigger":null,"atoms":[{"a":"play_extra","hab":"grassland"}]},{"id":104,"name":"Eastern Kingbird","color":"pink","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":2,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":"play_hab","atoms":[{"a":"gain_food","n":1,"food":"invertebrate","src":"supply"}]},{"id":105,"name":"Eastern Phoebe","color":"brown","vp":3,"foodCost":1,"wild":0,"either":true,"eggLimit":4,"nest":"wild","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"food","food":"invertebrate"}]},{"id":106,"name":"Eastern Screech-Owl","color":"brown","vp":4,"foodCost":1,"wild":0,"either":true,"eggLimit":2,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"pred_dice","food":"rodent","payout":"cache"}]},{"id":124,"name":"Ferruginous Hawk","color":"brown","vp":6,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["grassland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"rodent","payout":"cache"}]},{"id":125,"name":"Fish Crow","color":"brown","vp":6,"foodCost":2,"wild":1,"either":false,"eggLimit":2,"nest":"platform","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"trade_egg_food","nEgg":1,"nFood":1,"food":"wild"}]},{"id":126,"name":"Forster's Tern","color":"brown","vp":4,"foodCost":1,"wild":0,"either":true,"eggLimit":2,"nest":"wild","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_filter","n":1,"discard":1}]},{"id":127,"name":"Franklin's Gull","color":"brown","vp":3,"foodCost":2,"wild":1,"either":false,"eggLimit":2,"nest":"wild","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"trade_egg_card","nEgg":1,"nCard":2}]},{"id":129,"name":"Golden Eagle","color":"brown","vp":8,"foodCost":3,"wild":0,"either":false,"eggLimit":1,"nest":"platform","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.7889}]},{"id":130,"name":"Grasshopper Sparrow","color":"brown","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":2,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"lay_egg","n":1,"tgt":"any"}]},{"id":131,"name":"Gray Catbird","color":"brown","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"repeat_brown"}]},{"id":132,"name":"Great Blue Heron","color":"white","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"play_extra","hab":"wetland"}]},{"id":133,"name":"Great Crested Flycatcher","color":"brown","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_food","n":1,"food":"invertebrate","src":"feeder"}]},{"id":135,"name":"Great Egret","color":"white","vp":7,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"play_extra","hab":"wetland"}]},{"id":136,"name":"Great Horned Owl","color":"brown","vp":8,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["forest"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.7889}]},{"id":139,"name":"Greater Prairie-Chicken","color":"white","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":140,"name":"Greater Roadrunner","color":"brown","vp":7,"foodCost":3,"wild":1,"either":false,"eggLimit":2,"nest":"platform","hab":["grassland"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.5722}]},{"id":141,"name":"Green Heron","color":"brown","vp":4,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"trade_wild","n":1}]},{"id":146,"name":"Hermit Thrush","color":"brown","vp":7,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"wild","hab":["forest"],"trigger":null,"atoms":[{"a":"catchup","n":1,"kind":"die","hab":"forest"}]},{"id":148,"name":"Hooded Merganser","color":"brown","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"cavity","hab":["wetland"],"trigger":null,"atoms":[{"a":"repeat_pred"}]},{"id":149,"name":"Hooded Warbler","color":"none","vp":7,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[]},{"id":150,"name":"Horned Lark","color":"pink","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"ground","hab":["grassland"],"trigger":"play_hab","atoms":[{"a":"tuck_hand","n":1,"rider":null}]},{"id":151,"name":"House Finch","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":6,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"draw","n":1,"src":"deck"}}]},{"id":153,"name":"House Wren","color":"white","vp":1,"foodCost":1,"wild":0,"either":false,"eggLimit":5,"nest":"cavity","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"play_extra","hab":"this"}]},{"id":154,"name":"Inca Dove","color":"white","vp":2,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"platform","hab":["grassland"],"trigger":null,"atoms":[{"a":"lay_each_nest","n":1,"nest":"platform"}]},{"id":155,"name":"Indigo Bunting","color":"brown","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"gain_food","n":1,"food":"invertebrate|fruit","src":"feeder"}]},{"id":156,"name":"Juniper Titmouse","color":"brown","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"cache","n":1,"food":"seed","src":"supply"}]},{"id":157,"name":"Killdeer","color":"brown","vp":1,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"ground","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"trade_egg_card","nEgg":1,"nCard":2}]},{"id":158,"name":"King Rail","color":"white","vp":4,"foodCost":3,"wild":1,"either":false,"eggLimit":6,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":159,"name":"Lazuli Bunting","color":"brown","vp":4,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"bowl","hab":["grassland"],"trigger":null,"atoms":[{"a":"all_lay_nest","n":1,"nest":"bowl","extra":1}]},{"id":161,"name":"Lincoln's Sparrow","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"move_bird"}]},{"id":164,"name":"Loggerhead Shrike","color":"pink","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"bowl","hab":["grassland","wetland"],"trigger":"food_rodent","atoms":[{"a":"cache","n":1,"food":"rodent","src":"supply"}]},{"id":166,"name":"Mallard","color":"brown","vp":0,"foodCost":1,"wild":0,"either":true,"eggLimit":4,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw","n":1,"src":"deck"}]},{"id":167,"name":"Mississippi Kite","color":"brown","vp":4,"foodCost":1,"wild":0,"either":true,"eggLimit":1,"nest":"platform","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"rodent","payout":"cache"}]},{"id":170,"name":"Mountain Bluebird","color":"white","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":5,"nest":"cavity","hab":["grassland"],"trigger":null,"atoms":[{"a":"play_extra","hab":"grassland"}]},{"id":171,"name":"Mountain Chickadee","color":"brown","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"cache","n":1,"food":"seed","src":"supply"}]},{"id":172,"name":"Mourning Dove","color":"brown","vp":0,"foodCost":1,"wild":0,"either":false,"eggLimit":5,"nest":"platform","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"lay_egg","n":1,"tgt":"this"}]},{"id":174,"name":"Northern Bobwhite","color":"brown","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":6,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"lay_egg","n":1,"tgt":"this"}]},{"id":175,"name":"Northern Cardinal","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":5,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_food","n":1,"food":"fruit","src":"supply"}]},{"id":176,"name":"Northern Flicker","color":"white","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":4,"nest":"cavity","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"gain_all_feeder","food":"invertebrate"}]},{"id":179,"name":"Northern Harrier","color":"brown","vp":3,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.6944}]},{"id":180,"name":"Northern Mockingbird","color":"brown","vp":2,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"repeat_brown"}]},{"id":181,"name":"Northern Shoveler","color":"brown","vp":7,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"card","food":null}]},{"id":182,"name":"Osprey","color":"brown","vp":5,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"food","food":"fish"}]},{"id":183,"name":"Painted Bunting","color":"white","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"bowl","hab":["grassland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":184,"name":"Painted Whitestart","color":"brown","vp":1,"foodCost":1,"wild":0,"either":false,"eggLimit":3,"nest":"ground","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_food","n":1,"food":"invertebrate","src":"supply"}]},{"id":186,"name":"Peregrine Falcon","color":"brown","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.7889}]},{"id":187,"name":"Pied-Billed Grebe","color":"brown","vp":0,"foodCost":1,"wild":0,"either":true,"eggLimit":4,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_filter","n":2,"discard":1}]},{"id":188,"name":"Pileated Woodpecker","color":"brown","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"all_lay_nest","n":1,"nest":"cavity","extra":1}]},{"id":189,"name":"Pine Siskin","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"gain_food","n":1,"food":"seed","src":"supply"}}]},{"id":190,"name":"Prothonotary Warbler","color":"none","vp":8,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"cavity","hab":["forest","wetland"],"trigger":null,"atoms":[]},{"id":191,"name":"Purple Gallinule","color":"brown","vp":7,"foodCost":3,"wild":1,"either":false,"eggLimit":4,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"card","food":null}]},{"id":192,"name":"Purple Martin","color":"brown","vp":2,"foodCost":1,"wild":0,"either":false,"eggLimit":3,"nest":"cavity","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"draw","n":1,"src":"deck"}}]},{"id":193,"name":"Pygmy Nuthatch","color":"brown","vp":2,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"gain_food","n":1,"food":"invertebrate|seed","src":"supply"}}]},{"id":194,"name":"Red Crossbill","color":"brown","vp":6,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"food","food":"seed"}]},{"id":198,"name":"Red-Bellied Woodpecker","color":"brown","vp":1,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_or_cache","n":1,"food":"seed","src":"feeder"}]},{"id":199,"name":"Red-Breasted Merganser","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_filter","n":2,"discard":1}]},{"id":200,"name":"Red-Breasted Nuthatch","color":"brown","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"cache","n":1,"food":"seed","src":"supply"}]},{"id":201,"name":"Red-Cockaded Woodpecker","color":"white","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":202,"name":"Red-Eyed Vireo","color":"white","vp":3,"foodCost":1,"wild":0,"either":true,"eggLimit":2,"nest":"wild","hab":["forest"],"trigger":null,"atoms":[{"a":"play_extra","hab":"forest"}]},{"id":203,"name":"Red-Headed Woodpecker","color":"brown","vp":4,"foodCost":3,"wild":1,"either":false,"eggLimit":3,"nest":"cavity","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"gain_or_cache","n":1,"food":"seed","src":"feeder"}]},{"id":205,"name":"Red-Shouldered Hawk","color":"brown","vp":3,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["forest"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.6944}]},{"id":206,"name":"Red-Tailed Hawk","color":"brown","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.6944}]},{"id":207,"name":"Red-Winged Blackbird","color":"brown","vp":2,"foodCost":1,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"lay_egg","n":1,"tgt":"this"}}]},{"id":208,"name":"Ring-Billed Gull","color":"brown","vp":4,"foodCost":2,"wild":2,"either":false,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"draw","n":1,"src":"deck"}}]},{"id":209,"name":"Rose-Breasted Grosbeak","color":"brown","vp":6,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_food","n":1,"food":"seed|fruit","src":"feeder"}]},{"id":210,"name":"Roseate Spoonbill","color":"white","vp":6,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":211,"name":"Ruby-Crowned Kinglet","color":"white","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"play_extra","hab":"forest"}]},{"id":212,"name":"Ruby-Throated Hummingbird","color":"brown","vp":4,"foodCost":1,"wild":1,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"each_player_die","n":1}]},{"id":213,"name":"Ruddy Duck","color":"brown","vp":0,"foodCost":1,"wild":0,"either":true,"eggLimit":5,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_filter","n":2,"discard":1}]},{"id":215,"name":"Sandhill Crane","color":"brown","vp":5,"foodCost":3,"wild":1,"either":false,"eggLimit":1,"nest":"ground","hab":["grassland","wetland"],"trigger":null,"atoms":[{"a":"discard_food_tuck","food":"seed","nFood":1,"nCard":2}]},{"id":216,"name":"Savannah Sparrow","color":"white","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"play_extra","hab":"grassland"}]},{"id":218,"name":"Say's Phoebe","color":"white","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["grassland"],"trigger":null,"atoms":[{"a":"lay_each_nest","n":1,"nest":"bowl"}]},{"id":219,"name":"Scaled Quail","color":"brown","vp":0,"foodCost":1,"wild":0,"either":false,"eggLimit":6,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"lay_egg","n":1,"tgt":"this"}]},{"id":220,"name":"Scissor-Tailed Flycatcher","color":"brown","vp":8,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"bowl","hab":["grassland"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"food","food":"invertebrate"}]},{"id":223,"name":"Snowy Egret","color":"brown","vp":4,"foodCost":1,"wild":0,"either":true,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"fish","payout":"cache"}]},{"id":225,"name":"Song Sparrow","color":"brown","vp":0,"foodCost":1,"wild":0,"either":true,"eggLimit":5,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"move_bird"}]},{"id":226,"name":"Spotted Owl","color":"white","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":1,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":227,"name":"Spotted Sandpiper","color":"brown","vp":5,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"card","food":null}]},{"id":228,"name":"Spotted Towhee","color":"brown","vp":0,"foodCost":1,"wild":0,"either":true,"eggLimit":4,"nest":"ground","hab":["forest","grassland"],"trigger":null,"atoms":[{"a":"gain_food","n":1,"food":"seed","src":"supply"}]},{"id":229,"name":"Sprague's Pipit","color":"white","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":231,"name":"Steller's Jay","color":"brown","vp":5,"foodCost":3,"wild":1,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_or_cache","n":1,"food":"seed","src":"feeder"}]},{"id":232,"name":"Swainson's Hawk","color":"brown","vp":5,"foodCost":2,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["grassland"],"trigger":null,"atoms":[{"a":"tuck_deck","n":1,"p":0.6944}]},{"id":234,"name":"Tree Swallow","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"cavity","hab":["wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"draw","n":1,"src":"deck"}}]},{"id":235,"name":"Trumpeter Swan","color":"none","vp":9,"foodCost":3,"wild":1,"either":false,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[]},{"id":236,"name":"Tufted Titmouse","color":"white","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"play_extra","hab":"forest"}]},{"id":237,"name":"Turkey Vulture","color":"pink","vp":1,"foodCost":0,"wild":0,"either":false,"eggLimit":1,"nest":"cavity","hab":["forest","grassland","wetland"],"trigger":"pred","atoms":[{"a":"gain_die","n":1}]},{"id":238,"name":"Vaux's Swift","color":"brown","vp":2,"foodCost":1,"wild":0,"either":false,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"gain_food","n":1,"food":"invertebrate","src":"supply"}}]},{"id":239,"name":"Violet-Green Swallow","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"cavity","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"draw","n":1,"src":"deck"}}]},{"id":240,"name":"Western Meadowlark","color":"brown","vp":2,"foodCost":2,"wild":0,"either":false,"eggLimit":4,"nest":"ground","hab":["grassland"],"trigger":null,"atoms":[{"a":"all_lay_nest","n":1,"nest":"ground","extra":1}]},{"id":241,"name":"Western Tanager","color":"brown","vp":6,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_food","n":1,"food":"invertebrate|fruit","src":"feeder"}]},{"id":245,"name":"White-Breasted Nuthatch","color":"brown","vp":2,"foodCost":1,"wild":0,"either":true,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"cache","n":1,"food":"seed","src":"supply"}]},{"id":246,"name":"White-Crowned Sparrow","color":"brown","vp":2,"foodCost":2,"wild":0,"either":false,"eggLimit":5,"nest":"ground","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"move_bird"}]},{"id":247,"name":"White-Faced Ibis","color":"brown","vp":8,"foodCost":3,"wild":0,"either":false,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"fish","payout":"cache"}]},{"id":249,"name":"White-Throated Swift","color":"brown","vp":2,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"cavity","hab":["grassland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"lay_egg","n":1,"tgt":"any"}}]},{"id":250,"name":"Whooping Crane","color":"white","vp":6,"foodCost":3,"wild":3,"either":false,"eggLimit":1,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":251,"name":"Wild Turkey","color":"none","vp":8,"foodCost":3,"wild":0,"either":false,"eggLimit":5,"nest":"ground","hab":["forest","grassland"],"trigger":null,"atoms":[]},{"id":252,"name":"Willet","color":"brown","vp":4,"foodCost":1,"wild":0,"either":true,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"pred_dice","food":"fish","payout":"cache"}]},{"id":253,"name":"Wilson's Snipe","color":"brown","vp":5,"foodCost":1,"wild":0,"either":false,"eggLimit":2,"nest":"ground","hab":["wetland"],"trigger":null,"atoms":[{"a":"all_players","n":1,"cur":"card","food":null}]},{"id":255,"name":"Wood Duck","color":"brown","vp":4,"foodCost":3,"wild":0,"either":false,"eggLimit":4,"nest":"cavity","hab":["forest","wetland"],"trigger":null,"atoms":[{"a":"draw_filter","n":2,"discard":1}]},{"id":256,"name":"Wood Stork","color":"white","vp":6,"foodCost":3,"wild":1,"either":false,"eggLimit":2,"nest":"platform","hab":["wetland"],"trigger":null,"atoms":[{"a":"draw_bonus","nDraw":2,"nKeep":1}]},{"id":257,"name":"Yellow-Bellied Sapsucker","color":"brown","vp":3,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"cavity","hab":["forest"],"trigger":null,"atoms":[{"a":"gain_food","n":1,"food":"invertebrate","src":"supply"}]},{"id":258,"name":"Yellow-Billed Cuckoo","color":"pink","vp":5,"foodCost":3,"wild":1,"either":false,"eggLimit":2,"nest":"platform","hab":["forest"],"trigger":"eggs","atoms":[{"a":"lay_egg","n":1,"tgt":"nest:bowl"}]},{"id":259,"name":"Yellow-Breasted Chat","color":"brown","vp":5,"foodCost":3,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["forest","grassland","wetland"],"trigger":null,"atoms":[{"a":"move_bird"}]},{"id":260,"name":"Yellow-Headed Blackbird","color":"brown","vp":4,"foodCost":2,"wild":0,"either":false,"eggLimit":3,"nest":"bowl","hab":["wetland"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"lay_egg","n":1,"tgt":"this"}}]},{"id":261,"name":"Yellow-Rumped Warbler","color":"brown","vp":1,"foodCost":1,"wild":0,"either":true,"eggLimit":4,"nest":"bowl","hab":["forest"],"trigger":null,"atoms":[{"a":"tuck_hand","n":1,"rider":{"a":"draw","n":1,"src":"deck"}}]}];
+
+/* Wingspan full-game bird valuation -- scoring engine.
+
+   evScore(spec, round, P) -> {total, parts:{...}}
+
+   Runs in the browser so the resource-value sliders are live. Every number it reads
+   comes from P (EV_PARAMS merged with slider overrides); nothing is hardcoded here
+   except structural game rules.
+
+   Currency is valued at the round the activation OCCURS, not the round the bird was
+   played. That is what makes a food-gaining brown power decay toward round 4 while a
+   tucking or egg-laying power holds full value.
+
+   Two constraints beyond raw per-activation value do most of the interesting work:
+
+   1. Egg capacity is consumed CHRONOLOGICALLY. A "lay 1 egg on this bird" power fills
+      the bird from 0 up to its egg limit and then stops paying. Earlier activations get
+      the egg; later ones fall back to whatever the rest of the power is worth. This has
+      to be blended per round -- subtracting an overflow at the end double-counts,
+      because the egg credit may already have been clamped by a max(0, ...).
+
+   2. Generated food and cards hit DIMINISHING RETURNS. Turns are the real binding
+      constraint in Wingspan (26 of them, fixed), so a bird that hands you 7 surplus
+      food has handed you maybe 5 usable ones. Without this, any "gain 1 food" brown
+      engine prints ~8 VP and dominates every list. */
+
+/* ---------------------------------------------------------------- resolution
+
+   The COMPONENTS are quarter points. An egg is 1.00, a turn is 2.00 rising to 3.25, a card
+   is 2.00 falling to 0.50: the numbers you reason with at the table, the numbers on the
+   values panel, and params.py holds every one of them on the 0.25 grid.
+
+   Everything DERIVED from a component is EXACT. A price times a probability times an
+   activation count is not a quarter, and snapping it to one -- which this model used to do
+   at every per-firing value, every round contribution, every ceiling and every block
+   line -- cost more than it bought. It zeroed any effect worth less than an eighth of a
+   point (the wild trade at 0.12, the migration power at ~0.07), and it left the rows it
+   touched carrying a residual that no component in the row explained. So: sums are exact,
+   products are exact, and a bird's total is whatever its components multiply out to --
+   +17.13, not +17.25.
+
+   The breakdown still reconciles, and now it reconciles because nothing rounds rather than
+   because everything rounds the same way: the per-round rows sum to the power line, the
+   named lines sum to their block, and the three blocks reconstruct the total, all to
+   floating-point tolerance. The one thing a reader still cannot always reproduce by eye is
+   a product of two figures that were rounded FOR PRINT -- "1.9 cards x 2.00" shows two
+   decimals apiece, while the model multiplied the unrounded pair.
+
+   NOT quantized anywhere, then or now: probabilities, activation counts, food units, egg
+   counts. Those are not points. */
+const EV_STEP = 0.25;
+
+/* Holds the COMPONENT prices on the grid (see evParams in ev_ui.js) and lets the harnesses
+   assert that they are on it. Never applied to a derived figure. */
+function evQ(x) { return Math.round(x / EV_STEP) * EV_STEP; }
+
+/* The display view of one score. Nothing is rounded on the way to the screen, so this is a
+   pass-through -- it exists so the UI has one shape to read and the harnesses have one
+   place to assert against. */
+function evDisplay(s) {
+  const p = s.parts, k = p.blocks;
+  const out = {
+    total: s.total,
+    playReward: p.playReward,
+    activate: p.activate,
+    costToPlay: p.costToPlay,
+    lines: {
+      playReward: k.playReward,
+      activate: k.activate,
+      costToPlay: k.costToPlay
+    }
+  };
+  if (p.trace) {
+    const t = p.trace;
+    out.owner = p.oneTime ? "playReward" : "activate";
+    out.rows = t.rows.map(function (r) { return r.sub; });
+    out.consol = t.consol.map(function (c) { return c.vp; });
+  }
+  return out;
+}
+
+/* GAIN-side price. `resources.food` is acquisition cost and stays on the PAY side
+   (evFoodCost); crediting a power's output at acquisition cost is what paid a bird twice
+   for the row actions its production made unnecessary -- once here, once in the off-row
+   term. See RESOURCES["foodGain"] in params.py. */
+/* One food is one food. This used to scale the gain-side price by how USABLE the type is
+   -- wild x1.05, seed/invertebrate x0.98, fish x0.92, fruit x0.88, rodent x0.85, and an
+   "x or y" menu x1.039 -- on the reasoning that a specific food may not fit what you want
+   to play next. It is gone, along with the cost-side twin in evFoodUnits.
+
+   Two reasons. The spread was +-15% around 1.00, which is smaller than the round-to-round
+   price decay it rode on top of, so it reordered almost nothing while making every food
+   figure in the score popover impossible to check off the card: a power reading "gain 2
+   [wild]" priced its two food at 2.10, and the 0.10 had nowhere to go but an unexplained
+   constant at the end of the line. A number you cannot reconcile against the card costs
+   more trust than a 5% correction buys.
+
+   `food` is kept in the signature because every caller names the type it is gaining, and
+   evAvail -- P(the type is showing in the feeder), which is a genuinely large effect at
+   0.42 for rodents against 0.70 for seed -- still uses it. */
+function evFoodVal(food, rr, P) {
+  return P.resources.foodGain[rr];
+}
+
+/* P(the named food is present when the power fires). Brown powers resolve AFTER the
+   action benefit, so a forest power reads a feeder you just drained -- hence two
+   columns rather than one number. */
+function evAvail(food, src, hab, P) {
+  if (src !== "feeder") return 1;
+  const tbl = P.availFeeder[hab === "forest" ? "forest" : "other"];
+  if (food.indexOf("|") >= 0) {
+    let miss = 1;
+    food.split("|").forEach(function (p) { miss *= (1 - (tbl[p] || 0)); });
+    return 1 - miss;
+  }
+  return tbl[food] === undefined ? 0.7 : tbl[food];
+}
+
+/* A feasibility gate, aware of where the bird sits.
+
+   Brown powers resolve AFTER the action benefit, so a bird in the row that PRODUCES the
+   resource its power spends is handed that resource on the same turn. A "discard 1 egg"
+   power sitting in the grassland fires right after you laid 2-4 eggs, so it essentially
+   never misses -- 0.95, not the habitat-blind 0.45. Using the blind gate for those birds
+   understated the entire egg-conversion archetype by more than half. */
+function evGate(name, rr, hab, P) {
+  if (P.gateRow[name] === hab && P.gatesInRow[name]) return P.gatesInRow[name][rr];
+  return P.gates[name][rr];
+}
+
+/* Star ("wild") nests count as every nest type. */
+function evNestShare(nest, P) {
+  return (P.nestShare[nest] || 0) + (P.nestShare.star || 0);
+}
+
+/* P(you own at least one bird with this nest type) at round rr. */
+function evHasNest(nest, rr, P) {
+  return 1 - Math.pow(1 - evNestShare(nest, P), Math.max(P.nBirds[rr], 0));
+}
+
+/* Expected eggs this atom would lay on THIS bird per firing -- drives the chronological
+   capacity blend. Counted whether the lay sits at the top level or inside a rider. */
+function evSelfEggs(atoms) {
+  let n = 0;
+  for (let i = 0; i < atoms.length; i++) {
+    const a = atoms[i];
+    if (a.a === "lay_egg" && a.tgt === "this") n += a.n;
+    if (a.rider) n += evSelfEggs([a.rider]);
+  }
+  return n;
+}
+
+/* VP of one firing of a single atom at round index rr, for a bird sitting in `hab`.
+
+   ctx.eggMult scales any "lay on this bird" component (1 = capacity available, 0 =
+   full). ctx.acc collects quantities that must be capped over the whole remaining game
+   rather than per activation; it is only written when ctx.accumulate is true, because
+   the blend evaluates each atom twice. */
+function evAtom(a, rr, hab, b, P, ctx) {
+  const R = P.resources;
+  const egg = R.egg[rr], cached = R.cachedFood[rr], tucked = R.tuckedCard[rr];
+  const card = R.cardGain[rr];       // gain side; R.card stays the pay-side price
+  const habKey = hab === "forest" ? "forest" : "other";
+  const acc = ctx.acc, w = ctx.w, on = ctx.accumulate;
+
+  /* Food and cards are bucketed by whether the bird generates them from their OWN row
+     or from a different one. Same-row output is efficiency -- it stacks on top of what
+     that row was already giving you, so it saturates fast. Cross-row output is
+     substitution: it replaces the row, which is categorically bigger and stays useful
+     right up to your whole remaining requirement. */
+  function food(units, food_, vp) {
+    if (on) {
+      if (hab === "forest") { acc.foodUnits += w * units; acc.foodVP += w * vp; }
+      else { acc.crossFoodUnits += w * units; acc.crossFoodVP += w * vp; }
+    }
+    return vp;
+  }
+  function eggs(units, vp) {                 // record eggs laid on OTHER birds
+    if (on) { acc.eggUnits += w * units; acc.eggVP += w * vp; }
+    return vp;
+  }
+  /* Eggs SPENT. Powers that discard eggs used to be invisible to the egg budget, so a
+     bird could eat nine eggs across a game and still escape the egg_lay cap while
+     inflating eggsTotal, which sizes cover.egg. The VP charge already lands inside each
+     atom; this only keeps the unit ledger honest. */
+  function eggsSpent(units) {
+    if (on) acc.eggUnits -= w * units;
+  }
+  /* A feasibility gate that this atom has already multiplied into its OWN quantities --
+     "discard 1 egg to gain 2 wild" is worth 0.95 x the trade in the grassland, so it
+     accumulates 1.9 food and 0.95 eggs rather than 2 and 1.
+
+     Reporting it lets the trace print the card's real numbers with the gate as a named
+     factor, instead of printing a food count of 1.9 that appears nowhere on the card. The
+     VP is identical either way; this is a display channel only, and it is deliberately
+     NOT used by the gates that scale a bare VP with no quantities behind it (tuck_hand,
+     discard_food_tuck) -- those have nothing to divide out. */
+  function gated(name, p) {
+    if (on && acc.rowGates) acc.rowGates.push({ name: name, p: p });
+  }
+  function cards(units, vp) {                // record surplus-prone cards
+    // ctx.noCardUnits is set while evaluating a tuck-and-draw rider: that draw only
+    // REPLACES the card the tuck consumed, so it adds nothing to your hand and must not
+    // count against the surplus cap.
+    if (on && !ctx.noCardUnits) {
+      if (hab === "wetland") { acc.cardUnits += w * units; acc.cardVP += w * vp; }
+      else { acc.crossCardUnits += w * units; acc.crossCardVP += w * vp; }
+      acc.cardShown += w * units;             // display-only twin; see acc init
+    }
+    return vp;
+  }
+
+  switch (a.a) {
+    case "gain_food": {
+      const units = a.n * evAvail(a.food, a.src, hab, P);
+      return food(units, a.food, units * evFoodVal(a.food, rr, P));
+    }
+
+    /* Cached food is terminal VP, not surplus food -- no diminishing returns. */
+    case "cache":
+      return a.n * evAvail(a.food, a.src, hab, P) * cached;
+
+    /* "You may cache it" is a CHOICE, so the cache option is a hard floor: once food is
+       worth less than a cached token you simply cache it instead. Only the food branch
+       counts toward the surplus cap. */
+    case "gain_or_cache": {
+      const avail = a.n * evAvail(a.food, a.src, hab, P);
+      const asFood = evFoodVal(a.food, rr, P);
+      if (asFood >= cached) return food(avail, a.food, avail * asFood);
+      return avail * cached;
+    }
+
+    case "draw": {
+      // The tray premium is now a per-round vector (derived); tolerate a scalar so a
+      // saved slider set from before the change still loads.
+      const tp = P.drawTrayPremium;
+      const tray = tp == null ? 1 : (typeof tp === "number" ? tp : tp[rr]);
+      const vp = a.n * card * (a.src === "tray" ? tray : 1);
+      return cards(a.n, vp);
+    }
+
+    /* "Draw N, discard M at end of turn" is two effects at once: (N - M) cards you
+       actually keep, plus a filter over the M you hand back. Only the kept cards are real
+       hand growth, so only they count as card units -- the filter is quality, not volume.
+       For the draw-1-discard-1 birds the net is zero and this reduces to pure filtering. */
+    case "draw_filter": {
+      const nd = (a.discard == null ? a.n : a.discard);
+      const net = Math.max(0, a.n - nd);
+      const filtered = Math.min(a.n, nd);
+      if (net > 0) cards(net, net * card);        // record the units; value added below
+      // The filter is priced in cards, so the trace names it in cards too (1 kept +
+      // 1 filtered at a quarter each reads "1.25 cards") rather than leaving it as an
+      // unexplained remainder. Display ledger only -- the surplus cap still sees `net`.
+      if (on && !ctx.noCardUnits) acc.cardShown += w * filtered * P.drawFilterValue;
+      return net * card + filtered * P.drawFilterValue * card;
+    }
+
+    case "tuck_hand": {
+      /* The card spent and (for the draw rider) the card drawn cancel exactly, which is
+         why tuck-and-draw is the premium engine template. Only a tuck with a NET card
+         cost draws down the card pool, so only that variant is capped. */
+      const selfSustaining = !!(a.rider && a.rider.a === "draw");
+      let riderCtx = ctx;
+      if (selfSustaining) {
+        riderCtx = { eggMult: ctx.eggMult, acc: acc, w: w,
+                     accumulate: on, noCardUnits: true };
+      }
+      const rider = a.rider ? evAtom(a.rider, rr, hab, b, P, riderCtx) : 0;
+      if (on && !selfSustaining) acc.tuckNet += w * a.n;
+      return a.n * evGate("hand", rr, hab, P) * Math.max(0, tucked - card + rider);
+    }
+
+    case "tuck_deck":
+      return a.n * a.p * tucked;
+
+    case "lay_egg":
+      if (a.tgt === "this") return a.n * P.eggFrictionThis * egg * ctx.eggMult;
+      if (a.tgt === "any") return eggs(a.n, a.n * P.eggFrictionAny * egg);
+      if (a.tgt.indexOf("nest:") === 0) {
+        const p = evHasNest(a.tgt.slice(5), rr, P);
+        return eggs(a.n * p, a.n * P.eggFrictionAny * egg * p);
+      }
+      return eggs(a.n, a.n * P.eggFrictionAny * egg);
+
+    /* Near-dead in round 1, among the strongest powers in the game by round 4. */
+    case "lay_each_nest": {
+      const n = a.n * P.nBirds[rr] * evNestShare(a.nest, P);
+      return eggs(n, n * P.eggFrictionAny * egg);
+    }
+
+    case "all_lay_nest": {
+      const p = evHasNest(a.nest, rr, P);
+      const mine = (a.n + a.extra) * P.eggFrictionAny * egg * p;
+      const theirs = P.nOpponents * P.rho * a.n * egg;
+      return eggs((a.n + a.extra) * p, mine) - theirs;
+    }
+
+    /* "Roll all dice not in birdfeeder." The success chance is derived per habitat AND
+       per round in predator.py -- a forest power fires on a tray you just drained, but
+       draining it to empty REFILLS it and leaves nothing to roll, so the two nearly
+       cancel and the old flat forest bonus does not survive the derivation. */
+    case "pred_dice": {
+      const row = P.pPred[habKey][a.food];
+      const p = row == null ? 0 : (typeof row === "number" ? row : row[rr]);
+      if (a.payout === "cache") return p * cached;
+      return food(p * 1, a.food, p * evFoodVal(a.food, rr, P));
+    }
+
+    case "draw_bonus":
+      return a.nKeep * R.bonusDraw[rr];
+
+    /* A turn substitute, not a free bird -- the bird still has to be paid for. All ten
+       core birds with this power are WHITE (one-time), so the global cap below is inert
+       for the base set; it is kept for correctness if a brown variant ever appears. */
+    case "play_extra": {
+      const pe = P.playExtra;
+      const feas = pe.feas[rr];
+      if (on) acc.playExtra += w * feas;
+      return feas * (pe.face + pe.engine[rr]
+                     - pe.foodCost * R.food[rr] - pe.eggCost[rr] * egg);
+    }
+
+    case "repeat_brown":
+      return P.repeatBrownBest[rr] * P.repeatBrownP[rr];
+
+    case "repeat_pred":
+      return P.repeatPredBest[rr] * P.repeatPredP[rr];
+
+    case "move_bird":
+      return P.moveBirdValue * P.gates.rightmost[rr];
+
+    /* An R1-only accelerator: dead once food is worth less than the egg it costs. */
+    case "trade_egg_food": {
+      const g = evGate("spareEgg", rr, hab, P);
+      const vp = g * Math.max(0, a.nFood * evFoodVal(a.food, rr, P) - a.nEgg * egg);
+      /* An unprofitable trade produces nothing: you simply decline to use the power, so
+         no food reaches the row and cover must not count any. That makes the gain-side
+         price load-bearing for this family -- at foodGain below ~0.5 the trade goes
+         negative in every round and the bird loses its off-row credit along with its
+         engine. Sensitivity noted in the design doc; it is the behaviour, not a bug. */
+      if (vp <= 0) return 0;
+      gated("spareEgg", g);
+      eggsSpent(a.nEgg * g);
+      return food(a.nFood * g, a.food, vp);
+    }
+
+    /* Killdeer / Franklin's Gull. The max(0, ...) is not a fudge: once the trade is bad
+       you simply stop using the power, you do not lose points for owning the bird. */
+    case "trade_egg_card": {
+      const g = evGate("spareEgg", rr, hab, P);
+      const vp = g * Math.max(0, a.nCard * card - a.nEgg * egg);
+      if (vp <= 0) return 0;
+      gated("spareEgg", g);
+      eggsSpent(a.nEgg * g);
+      return cards(a.nCard * g, vp);
+    }
+
+    case "discard_food_tuck":
+      return evGate("spareFood", rr, hab, P)
+             * Math.max(0, a.nCard * tucked - a.nFood * evFoodVal(a.food, rr, P));
+
+    case "all_players": {
+      if (a.cur === "card") {
+        const vp = a.n * (1 - P.nOpponents * P.rho) * card;
+        return cards(a.n, vp);
+      }
+      const unit = evFoodVal(a.food || "wild", rr, P);
+      return food(a.n, a.food, a.n * (1 - P.nOpponents * P.rho) * unit);
+    }
+
+    /* A die from the feeder is whatever face you pick from what is showing. */
+    case "gain_die":
+      return food(a.n, "wild", a.n * R.food[rr]);
+
+    case "gain_all_feeder": {
+      const n = P.diePWmean * (P.dieP[a.food] || 0);
+      return food(n, a.food, n * evFoodVal(a.food, rr, P));
+    }
+
+    case "each_player_die": {
+      const mine = a.n * R.food[rr];
+      return food(a.n, "wild", mine * (1 - P.nOpponents * P.rho));
+    }
+
+    case "trade_wild":
+      return P.tradeWildValue;
+
+    case "catchup": {
+      const p = P.catchupP[rr];
+      if (a.kind === "card") return cards(a.n * p, p * a.n * card);
+      return food(a.n * p, "wild", p * a.n * R.food[rr]);
+    }
+
+    /* You keep the extra card, so you pick from a pool of players+1; each opponent takes
+       one too. */
+    case "draft": {
+      const dp = P.drawTrayPremium;
+      const tray = dp == null ? 1 : (typeof dp === "number" ? dp : dp[rr]);
+      const vp = (tray - P.nOpponents * P.rho) * card;
+      return cards(1, vp);
+    }
+
+    default:
+      throw new Error("evScore: unknown atom '" + a.a + "'");
+  }
+}
+
+/* Engine value for a bird sitting in a specific habitat, played at the start of `round`
+   (1-4). */
+/* `wantTrace` turns on an arithmetic log: every per-round engine row, every cap that
+   trimmed something, and the consolidation split. It is OFF by default because the page
+   scores all 180 birds x 4 rounds on every slider drag, and nobody needs 720 traces --
+   only the one bird whose bubble was clicked. */
+function evEngine(b, round, hab, P, wantTrace) {
+  const r0 = round - 1;
+
+  /* How many times this bird's power fires in each round, before any consolidation
+     feedback. Brown birds fire on their habitat's action; pink on an opponent trigger;
+     white exactly once, when played. */
+  function baseWeights() {
+    /* Whole activations. You take an action or you do not -- "2.4 forest actions" is an
+       average over games, not something that happens at a table, and a power that fires
+       2.4 times cannot be checked against anything. Rounding here rather than only in the
+       display keeps the printed row honest: `2 firings x 3.00 VP` really is what the model
+       added. It costs some resolution between habitats (grassland 1.1/1.4/1.6/2.1 becomes
+       1/1/2/2), and that is the trade. */
+    const w = [0, 0, 0, 0];
+    if (b.color === "brown") {
+      for (let rr = r0; rr < 4; rr++) w[rr] = Math.round(P.U[hab][rr]);
+    } else if (b.color === "pink") {
+      const T = P.pink[b.trigger];
+      for (let rr = r0; rr < 4; rr++) w[rr] = Math.round(T[rr]);
+    } else if (b.color === "white") {
+      w[r0] = 1;
+    }
+    // color "none" -> all zeros. The six no-power birds are the model's zero point.
+    return w;
+  }
+
+  /* One evaluation of the power across the remaining rounds, at the given per-round
+     firing counts. Called twice: once to size how much of a row the bird can retire,
+     then again with the freed actions folded back in as extra activations. */
+  function runPass(weights, trace) {
+    /* cardShown is a DISPLAY-ONLY twin of the card ledger: it tracks what the trace row
+       should name as cards, which is not always what the surplus cap may count. A
+       "draw 2, discard 1" filter is worth a fraction of a card but adds no volume to your
+       hand, so it belongs in cardShown and nowhere else. Nothing numeric reads it. */
+    const acc = { foodUnits: 0, foodVP: 0, cardUnits: 0, cardVP: 0,
+                  crossFoodUnits: 0, crossFoodVP: 0, crossCardUnits: 0, crossCardVP: 0,
+                  eggUnits: 0, eggVP: 0, tuckNet: 0, playExtra: 0, cardShown: 0,
+                  rowGates: null };
+    let vp = 0, activations = 0, eggsLaid = 0;
+
+    /* Chronological egg-capacity blend. The bird arrives empty, so early firings fill it
+       and later ones stop paying for the egg.
+
+       The crowding-out discount is deliberately ZERO: if the slot would have been filled
+       by your grassland action anyway, the power instead frees a fraction of a lay-eggs
+       action, and since one egg is one VP, a freed slot is worth exactly 1.00 VP. The two
+       channels are value-neutral substitutes. */
+    const perFiring = evSelfEggs(b.atoms);
+    /* Effective capacity, not the printed limit: eggs are spent on column fees and
+       egg-discard powers as the game goes on, and a self-laying bird refills those slots
+       for free. See EGG_RECYCLE in params.py. */
+    let capacity = b.eggLimit + (P.eggRecycle ? P.eggRecycle[r0] : 0);
+
+    for (let rr = r0; rr < 4; rr++) {
+      const w = weights[rr];
+      /* Snapshot BEFORE the egg-capacity block, which is where a self-layer's own eggs
+         land -- taking it after would read a delta of zero for exactly the birds whose
+         power is laying eggs on themselves. */
+      const before = trace ? {
+        card: acc.cardShown,
+        food: acc.foodUnits + acc.crossFoodUnits,
+        egg: acc.eggUnits + eggsLaid      // eggs on other birds AND on this one
+      } : null;
+      acc.rowGates = trace ? [] : null;
+      if (!w || w <= 0) continue;
+      activations += w;
+
+      let frac = 0;
+      if (perFiring > 0) {
+        const want = w * perFiring;
+        const allowed = Math.min(want, Math.max(capacity, 0));
+        frac = want > 0 ? allowed / want : 0;
+        capacity -= allowed;
+        eggsLaid += allowed;
+      }
+
+      let roundVP = 0;
+      const capNote = (perFiring > 0 && frac < 1)
+        ? (frac <= 0 ? "egg limit full" : "egg limit " + Math.round(frac * 100) + "% covered")
+        : null;
+      /* Atoms that reported a display gate, counted so the trace only lifts one out when
+         it covers the WHOLE row. Every trade bird in the core set is single-atom, so today
+         this is always all-or-nothing; the count is what stops a future compound template
+         from printing counts divided by a gate that only applied to one of its halves. */
+      let gatedAtoms = 0;
+      for (let j = 0; j < b.atoms.length; j++) {
+        const a = b.atoms[j];
+        const gBefore = acc.rowGates ? acc.rowGates.length : 0;
+        if (perFiring > 0 && frac > 0 && frac < 1) {
+          // Blend: part of this round's firings still have capacity, part do not.
+          const withEgg = evAtom(a, rr, hab, b, P,
+            { eggMult: 1, acc: acc, w: w * frac, accumulate: true });
+          const without = evAtom(a, rr, hab, b, P,
+            { eggMult: 0, acc: acc, w: w * (1 - frac), accumulate: true });
+          roundVP += frac * withEgg + (1 - frac) * without;
+        } else {
+          roundVP += evAtom(a, rr, hab, b, P,
+            { eggMult: frac >= 1 ? 1 : 0, acc: acc, w: w, accumulate: true });
+        }
+        if (acc.rowGates && acc.rowGates.length > gBefore) gatedAtoms++;
+      }
+      /* Exact in both directions: the round's contribution is the per-firing value times
+         the firing count with nothing snapped, and `vp` is a plain sum of those. The figure
+         the trace prints is the figure the model added. */
+      const sub = w * roundVP;
+      vp += sub;
+      if (trace) {
+        /* What the firing actually produced, per activation, so the row can name the
+           resource rather than only its price. Read as the delta this round left in the
+           accumulator, divided back out by the firing count. Compound powers (tuck AND
+           draw, trade egg FOR food) list more than one, which is why the row's arithmetic
+           stays `per-activation VP x firings` rather than pretending to be one product. */
+        const gained = [];
+        if (w > 0) {
+          [["card", acc.cardShown - (before.card || 0)],
+           ["food", acc.foodUnits + acc.crossFoodUnits - (before.food || 0)],
+           ["egg", acc.eggUnits + eggsLaid - (before.egg || 0)]].forEach(function (g) {
+            const n = g[1] / w;
+            if (Math.abs(n) > 0.02) gained.push({ res: g[0], n: n });
+          });
+        }
+        /* Only lift the gate out when ONE gate covers EVERY atom in the row. Two different
+           gates, or one atom gated and another not, leaves no single factor to divide the
+           counts by -- and guessing one would print arithmetic that does not multiply out,
+           which is the exact failure this whole channel exists to remove. */
+        const gs = acc.rowGates || [];
+        const oneGate = (gs.length && gatedAtoms === b.atoms.length
+          && gs.every(function (x) {
+            return x.name === gs[0].name && Math.abs(x.p - gs[0].p) < 1e-12;
+          })) ? gs[0] : null;
+        trace.rows.push({
+          round: rr + 1, firings: w, per: roundVP, sub: sub, note: capNote,
+          gained: gained, gate: oneGate
+        });
+      }
+    }
+
+    /* There are no quantity ceilings any more. Generated food and cards used to be
+       trimmed against what you could still spend, and the biggest play-extra / tuck
+       engines were scaled down on top of that; both are gone. The per-round price decay
+       is now the only thing that says a resource is worth less the later it arrives, so
+       a bird's engine is credited in full at the price of the round it fires in. */
+    if (trace) trace.scale = 1;
+
+    return { vp: vp, acc: acc, activations: activations, eggsLaid: eggsLaid,
+             eggsTotal: eggsLaid + acc.eggUnits, capScale: 1 };
+  }
+
+  /* ---- off-row production -----------------------------------------------------
+     ONE mechanic, six combinations. Every row exists to supply one resource -- forest
+     gives food, grassland gives eggs, wetland gives cards -- and a bird that hands you a
+     resource from a row that does not normally produce it lets you stop serving that row.
+     "Eggs in the forest", "food in the grassland", "cards in the forest" are all the same
+     card, and all of them are strong for the same reason.
+
+     Sized per resource by how much of the need the bird covers. The magnitudes differ, but
+     for a DERIVED reason: what a freed turn earns depends on how its resource is priced
+     against what it costs to acquire.
+
+       food, cards  are priced at acquisition cost (foodVP is anchored to actionVP/yield),
+                    so crediting the resource ALREADY pays for the turns saved. A freed turn
+                    can only earn the difference between its new use and its old one.
+       eggs         are priced at terminal value, 1.00, which is below acquisition cost --
+                    and a fee-egg's terminal value is 0, because it always gets spent. So
+                    the whole acquisition cost is saved. */
+  /* Two passes: the first sizes how much of a row the bird can retire, the second is the
+     scored run. They now use the SAME weights (the feedback loop that made the second one
+     differ is gone), so the probe exists only to compute `cover` before the trace is
+     collected. Kept separate because the probe must run untraced. */
+  const base = baseWeights();
+  const probe = runPass(base, null);
+  const consolScale = (P.rowConsolScale == null ? 1 : P.rowConsolScale);
+  const RES = ["food", "card", "egg"];
+  const cover = {}, freedBy = {}, offRowVP = {};
+
+  RES.forEach(function (res) {
+    const inGrass = hab === "grassland";
+    const off = res === "food" ? probe.acc.crossFoodUnits
+      : res === "card" ? probe.acc.crossCardUnits
+      : (inGrass ? 0 : probe.eggsTotal);
+    const on = res === "food" ? probe.acc.foodUnits
+      : res === "card" ? probe.acc.cardUnits
+      : (inGrass ? probe.eggsTotal : 0);
+    /* ONLY off-row supply counts. This term prices the action cubes the bird saves, not
+       the resources it makes -- those are paid in full on the gain side. On-row output
+       saves no cube by construction: a forest bird's food arrives on the forest turn you
+       were taking anyway, so the turn is spent either way and the food is worth the food.
+       `srw` is 0.00 for all three resources; it stays a parameter so the panel and saved
+       parameter sets keep loading. See OFF_ROW_SAME_ROW_WEIGHT in params.py.
+
+       The rest of the claim is about TIMING -- the resource arriving on a turn you were
+       taking anyway -- so it needs supply you control. A pink power fires on an opponent's
+       turn; you cannot plan a column payment around it. */
+    const reliability = (P.offRowReliability || {})[b.color];
+    const srw = typeof P.offRowSameRowWeight === "object"
+      ? P.offRowSameRowWeight[res] : P.offRowSameRowWeight;
+    const supply = (off + on * srw)
+                   * (reliability == null ? 1 : reliability);
+    const need = P.offRowNeed[res][r0];
+    cover[res] = need > 0 ? Math.min(1, supply / need) : 0;
+    freedBy[res] = [0, 0, 0, 0];
+    offRowVP[res] = 0;
+    if (cover[res] <= 1e-9) return;
+
+    for (let rr = r0; rr < 4; rr++) {
+      /* Turns that were serving this need. For food and cards that is the whole row --
+         forest and wetland exist only to feed you. For eggs it is only the slice of
+         grassland turns spent funding column fees; the rest of the grassland makes points
+         directly and is never worth retiring. That asymmetry is why eggs-as-points can
+         never buy tempo while eggs-as-currency can. */
+      const serving = res === "egg"
+        ? P.eggFeePerRound[rr] / P.eggsPerActionBase[rr]
+        : P.U[P.nativeRow[res]][rr];
+      const freed = cover[res] * serving;
+      if (freed <= 1e-9) continue;
+      freedBy[res][rr] = freed;
+
+      // A freed turn is worth what a turn is worth -- the same price the bird is charged
+      // for the turn it costs to play, flat. No netting against what the retired row was
+      // producing: see the note on EGGS_PER_ACTION_BASE in params.py for why this is the
+      // turn price and not the bare egg yield of a lay-eggs action.
+      const newUse = P.resources.action[rr];
+      offRowVP[res] += freed * newUse;
+    }
+    offRowVP[res] *= consolScale;
+  });
+
+  /* The trace prints one off-row row per round, summed across the three resources, so that
+     sum is what the row has to equal. Nothing is snapped on the way to it. */
+  const tempoByRound = [0, 0, 0, 0];
+  for (let rr = r0; rr < 4; rr++) {
+    let v = 0;
+    RES.forEach(function (res) {
+      if (freedBy[res][rr] > 1e-9) {
+        v += freedBy[res][rr] * P.resources.action[rr];
+      }
+    });
+    tempoByRound[rr] = v * consolScale;
+  }
+  let consolidation = 0;
+  for (let rr = r0; rr < 4; rr++) consolidation += tempoByRound[rr];
+  const retireFood = cover.food, retireCard = cover.card, retireEgg = cover.egg;
+
+  /* The engine term is now exactly `activations x EV per activation`, and `activations`
+     means the bird's base firing count -- nothing else.
+
+     Freed turns used to be fed back in here as EXTRA activations, on the reasoning that a
+     turn reallocated into the grassland re-triggers every brown bird sitting there. That
+     is true at the table, but as an accounting term it was a positive feedback loop with
+     no damping: production freed turns, freed turns bought activations, activations
+     produced more, and the loop's output landed inside the engine line where no one could
+     see it. Common Raven's 1.1 base grassland firings read as 2.04.
+
+     The freed turn is now paid for once, in the off-row term, at the value of the
+     lay-eggs action it becomes. The two terms no longer feed each other, which is the
+     whole point of the split -- each is separately auditable. */
+  const weights = base;
+
+  const trace = wantTrace ? { rows: [], consol: [] } : null;
+  const pass = runPass(weights, trace);
+  let vp = pass.vp + consolidation;
+
+  if (trace) {
+    for (let rr = r0; rr < 4; rr++) {
+      const parts = [];
+      RES.forEach(function (res) {
+        if (freedBy[res][rr] <= 1e-9) return;
+        parts.push(freedBy[res][rr].toFixed(1) + " " + P.nativeRow[res]);
+      });
+      if (tempoByRound[rr] !== 0) {
+        let saved = 0;
+        RES.forEach(function (res) { saved += freedBy[res][rr]; });
+        trace.consol.push({ round: rr + 1, vp: tempoByRound[rr],
+                            saved: saved, freed: parts.join(" + ") });
+      }
+    }
+  }
+
+  return {
+    vp: vp,
+    /* The power's own output, with the off-row tempo it bought kept separate. The two
+       are billed to the same block -- whichever block the power itself belongs to -- but
+       they are different claims and the trace shows them as different lines. */
+    engineOnly: pass.vp,
+    activations: pass.activations,
+    eggsLaid: pass.eggsLaid,
+    consolidation: consolidation,
+    offRowVP: offRowVP,
+    cover: cover,
+    eggTempo: offRowVP.egg,
+    eggsTotal: pass.eggsTotal,
+    retireFood: retireFood,
+    retireCard: retireCard,
+    freedActions: ["food", "card", "egg"].reduce(function (a, res) {
+      return a + freedBy[res].reduce(function (x, y) { return x + y; }, 0);
+    }, 0),
+    foodUnits: pass.acc.foodUnits + pass.acc.crossFoodUnits,
+    crossFoodUnits: pass.acc.crossFoodUnits,
+    cardUnits: pass.acc.cardUnits + pass.acc.crossCardUnits,
+    crossCardUnits: pass.acc.crossCardUnits,
+    eggUnits: pass.acc.eggUnits,
+    eggLimit: b.eggLimit,
+    trace: trace
+  };
+}
+
+/* The food cost is the number of pips printed on the card. Nothing else.
+
+   REMOVED: `foodEff`, an effective-cost model in which two pips of the same printed cost
+   were not the same cost -- the feeder serves seed and invertebrate off two die faces each
+   and fish, fruit and rodent off one, so a rodent is harder to find than a seed, and
+   because the feeder is only refilled when it drops to one die, needing THREE rodents was
+   worse than three times as hard. It was derived in food_cost.py (now in attic/) and
+   normalized so the 180 birds paid the same total as their printed costs, then blended
+   against the printed figure by a FOOD_RESTRICT dial.
+
+   Being normalized is exactly what made it expendable: it only ever moved cost BETWEEN
+   birds, never the level, and the spread it moved was small enough that a 3-food bird paid
+   2.90 instead of 3.00. What that bought in realism it took back at the popover, where the
+   cost line had to read "3 food, but 2.90 to pay" -- a figure you cannot check against the
+   card, attached to a correction too small to change an opinion. */
+function evFoodUnits(b) {
+  return b.foodCost;
+}
+function evFoodCost(b, rr, P) {
+  return evFoodUnits(b) * P.resources.food[rr];
+}
+
+function evScore(b, round, P, wantTrace) {
+  const r0 = round - 1;
+  const R = P.resources;
+
+  /* A multi-habitat bird picks the row it actually uses -- and because forest decays
+     6.6x while grassland decays only 3.0x, the best habitat can legitimately SWITCH by
+     round. Recompute per round rather than once.
+
+     The row is chosen on the engine alone. It used to be chosen on engine + goal EV
+     together, because three of the eight goal tiles counted birds or eggs BY HABITAT and
+     so the goal term belonged inside the choice rather than bolted on after it. With the
+     goal term gone there is nothing else in the comparison. */
+  const habs = (b.hab && b.hab.length) ? b.hab : ["forest"];
+  let best = null, bestHab = habs[0];
+  for (let i = 0; i < habs.length; i++) {
+    const e = evEngine(b, round, habs[i], P);
+    if (best === null || e.vp > best.vp) { best = e; bestHab = habs[i]; }
+  }
+
+  /* Habitat choice is made on untraced runs (cheap); only the winner is re-scored with
+     the trace on, so a click pays for one trace instead of three. */
+  if (wantTrace) best = evEngine(b, round, bestHab, P, true);
+
+  /* REMOVED: the habitat-flexibility premium, an omega x (habitats - 1) option value for
+     multi-habitat birds. It was a fudge -- the real benefit of extra habitats is that the
+     bird can sit in whichever row scores best, and the model already gets that for free by
+     scoring every habitat and keeping the winner. Paying a second time for the option was
+     double-counting a choice that has already been made. `playability` below still reports
+     P(some column is open) for the modal; it is a readout, not a term. */
+  const open = 1 - Math.pow(1 - P.gates.openColumn[r0], habs.length);
+
+  /* Every VP figure below is exact -- a component price times what the bird actually
+     brings -- so the blocks are plain sums of those and the total is a plain sum of the
+     blocks. Nothing rounds, so there is nothing to reconcile.
+
+     REMOVED: the two end-game scoring channels, bonus cards (bonusRaw x kHold/26) and
+     end-of-round goals (goalRaw, per habitat and per round played). Both credited every
+     bird with a share of a scoring track that depends on what the rest of your board and
+     the rest of the table are doing, not on the card -- and between them they were worth
+     ~2.1 VP of an average round-1 bird, most of it a near-flat pedestal that moved the
+     level without separating the birds. What is left is only what the card itself buys:
+     face value, egg capacity, its power, and the tempo the power earns. */
+
+  /* Egg capacity: every slot this bird offers is worth whatever chance there is of an egg
+     sitting in it when the game is scored, and an egg is exactly 1 VP. So a 4-egg bird in
+     round 1 is 4 x 0.50 = 2.00, which is a sum you can do off the card.
+
+     Slots the bird's OWN power fills are excluded. Those eggs are already paid for inside
+     the power, and counting them again here would pay a self-laying bird twice for the
+     same egg -- the one real double-count this reformulation could have introduced. */
+  const freeSlots = Math.max(0, b.eggLimit - best.eggsLaid);
+  const cap = freeSlots * P.eggFill[r0];
+
+  const costAction = R.action[r0];
+  const costFood = evFoodCost(b, r0, P);
+  const costEgg = P.eggCost[r0] * R.egg[r0];
+
+  /* ---- the three blocks ------------------------------------------------------
+     A bird has exactly ONE power colour, so routing the power's value is a clean
+     partition rather than a split: a white power resolves once, on the turn you play the
+     bird, so it is part of what playing the bird BUYS. A brown or pink power is only
+     ever worth what its firings are worth, so it belongs to the activate block. The
+     off-row tempo a power earns follows the power into the same block -- a white bird
+     that hands you three food off-row really does retire part of that row, and the turns
+     it saves are bought with the play, not with an activation.
+
+     `color === "none"` birds contribute zero either way; they fall into the activate
+     block, which keeps the six no-power birds as the model's clean zero point. */
+  const oneTime = b.color === "white";
+  const playPower = oneTime ? best.engineOnly : 0;
+  const playTempo = oneTime ? best.consolidation : 0;
+  const actPower = oneTime ? 0 : best.engineOnly;
+  const actTempo = oneTime ? 0 : best.consolidation;
+
+  const playReward = b.vp + cap + playPower + playTempo;
+  const activate = actPower + actTempo;
+  const costToPlay = costAction + costFood + costEgg;
+
+  const total = playReward + activate - costToPlay;
+
+  return {
+    total: total,
+    parts: {
+      /* Block sums. `playReward + activate - costToPlay === total` is the identity the
+         verifier and browser_check assert over all 180 birds x 4 rounds. */
+      playReward: playReward,
+      activate: activate,
+      costToPlay: costToPlay,
+      oneTime: oneTime,
+      blocks: {
+        playReward: { face: b.vp, capacity: cap,
+                      power: playPower, tempo: playTempo },
+        activate:   { power: actPower, tempo: actTempo },
+        costToPlay: { action: costAction, food: costFood, egg: costEgg }
+      },
+      face: b.vp,
+      engine: best.vp,
+      engineRaw: best.vp,
+      capacity: cap,
+      costAction: -costAction,
+      costFood: -costFood,
+      costEgg: -costEgg,
+      habitat: bestHab,
+      activations: best.activations,
+      eggsLaid: best.eggsLaid,
+      foodUnits: best.foodUnits,
+      cardUnits: best.cardUnits,
+      eggUnits: best.eggUnits,
+      consolidation: best.consolidation,
+      offRowVP: best.offRowVP,
+      cover: best.cover,
+      eggTempo: best.eggTempo,
+      eggsTotal: best.eggsTotal,
+      retireFood: best.retireFood,
+      retireCard: best.retireCard,
+      freedActions: best.freedActions,
+      eggLimit: best.eggLimit,
+      firings: best.firings,
+      trace: best.trace,
+      // the factors behind each cost line, so the popover can show the arithmetic
+      foodUnitsPaid: evFoodUnits(b),
+      foodPrice: R.food[r0],
+      actionPrice: R.action[r0],
+      // the factors behind the capacity line, so the popover can show the arithmetic
+      // rather than a bare figure
+      freeSlots: freeSlots,
+      eggFill: P.eggFill[r0],
+      eggCostUnits: P.eggCost[r0],
+      eggPrice: R.egg[r0],
+      habOptions: habs,
+      playability: open
+    }
+  };
+}
+
+function evTier(total, P) {
+  const t = P.tierThresholds;
+  for (let i = 0; i < t.length; i++) if (total >= t[i][1]) return t[i][0];
+  return "F";
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { evScore: evScore, evTier: evTier, evEngine: evEngine,
+                    evAtom: evAtom, evFoodUnits: evFoodUnits,
+                    evQ: evQ, evDisplay: evDisplay, EV_STEP: EV_STEP };
+}
+
+/* ---- Ethan Rankings: expected VP by round --------------------------------------
+   Layered on top of the imported Tuck and Cache tiers rather than replacing them.
+   EV_PARAMS / EV_BIRDS (generated by model/compile_specs.py) and evScore()/evTier()
+   are inlined above this block.
+
+   Everything is recomputed in the browser so the resource-value sliders are live:
+   drag "food" and all 180 birds re-score, re-tier, re-rank and re-sort. Three caches
+   (params, scores, ranks) are dropped together by evInvalidate().                */
+
+let _evCache = null, _evRankMap = null, _evParams = null;
+const EV_SPEC = new Map(EV_BIRDS.map(s => [s.id, s]));
+
+/* EV_PARAMS with the user's slider overrides applied on top. */
+function evParams() {
+  if (_evParams) return _evParams;
+  const P = JSON.parse(JSON.stringify(EV_PARAMS));
+  /* The COMPONENT prices are the part of the model that stays on the quarter grid -- they
+     are what you reason with ("an egg is a point, a turn is two"), and everything derived
+     from them is then exact. The panel is read-only so nothing can put a non-quarter in
+     here, but the snap stays as a guard against a stray derived value. */
+  ["food", "card", "action", "bonusDraw", "egg", "cachedFood", "tuckedCard",
+   "foodGain", "cardGain"].forEach(function (k) {
+    if (P.resources[k]) P.resources[k] = P.resources[k].map(evQ);
+  });
+  _evParams = P;
+  return P;
+}
+function evInvalidate() { _evCache = null; _evRankMap = null; _evParams = null; }
+
+function evAll() {
+  if (_evCache) return _evCache;
+  const P = evParams(), m = new Map();
+  EV_BIRDS.forEach(s => { m.set(s.id, evScore(s, state.round, P)); });
+  _evCache = m;
+  return m;
+}
+function evOf(b) { return evAll().get(b.id) || null; }
+function evTierOf(b) { const r = evOf(b); return r ? evTier(r.total, evParams()) : "F"; }
+function isEthan() { return state.ranking === "ethan"; }
+/* Two decimals, trailing zeros dropped: +20, +6.5, +6.13. Totals are no longer quarters --
+   only the components are -- so the pill has to print what the model actually produced or
+   it would disagree with the breakdown it opens. The popover keeps two FIXED decimals,
+   because there the numbers form a column that has to add up. */
+function fmtEV(v) {
+  const a = Math.round(Math.abs(v) * 100) / 100;
+  return (v >= 0 ? "+" : "−") + a;
+}
+
+/* Rank within tier, strongest first -- the same shape as the imported list's S.01
+   badges, so the two rankings render identically. */
+function _evRanks() {
+  if (_evRankMap) return _evRankMap;
+  /* Rank on the score AS PRINTED -- two decimals. Ranking on the raw float would separate
+     birds by a digit the page does not show; ranking on what it shows means two birds
+     reading +6.13 share a rank, which is the honest claim. Competition ranking -- 1, 2, 2,
+     4 -- and alphabetical order inside a tie purely so the gallery is stable. */
+  const rows = BIRDS.map(b => ({
+    id: b.id, name: b.name, t: evTierOf(b),
+    v: Math.round((evOf(b) || { total: -999 }).total * 100) / 100
+  }));
+  rows.sort((x, y) => (y.v - x.v) || x.name.localeCompare(y.name));
+  const count = {}, lastV = {}, lastRank = {};
+  _evRankMap = new Map();
+  rows.forEach((r, seq) => {
+    count[r.t] = (count[r.t] || 0) + 1;
+    if (!(r.t in lastV) || Math.abs(lastV[r.t] - r.v) > 1e-9) {
+      lastRank[r.t] = count[r.t];
+      lastV[r.t] = r.v;
+    }
+    _evRankMap.set(r.id, { seq: seq, rank: lastRank[r.t], tied: lastRank[r.t] !== count[r.t] });
+  });
+  return _evRankMap;
+}
+
+/* ---- the resource panel -------------------------------------------------------
+   The resource values ARE the model: every bird's score is a function of them, and
+   they are estimates rather than facts. So they are controls, not buried constants.
+   Eggs, cached food and tucked cards are pinned at 1.00 by rule (they are already VP
+   on the board) and shown as fixed rather than adjustable.                        */
+const EV_SLIDERS = [
+  { k: "food", label: "Food", max: 3.0,
+    why: "Instrumental only. Food still in your supply at scoring is worth exactly 0, so its value decays as the paths out of it close. One price per round — a food is worth the same whether a bird hands it to you or you spend it." },
+  { k: "card", label: "Card", max: 3.0,
+    why: "Priced identically to food, on the same straight 0.50-a-round decay, so one number covers both sides of every trade. The round-4 floor is the option value of a tuck outlet — never set it to 0." },
+  { k: "action", label: "A turn", max: 6.0,
+    why: "What one turn is worth, from the eggs a lay-eggs action would have produced instead. Rises as your board develops. Used on both sides: the bird is charged this for the turn it costs to play, and credited it for every turn its Tempo hands back." },
+  { k: "bonusDraw", label: "Bonus draw", max: 6.0,
+    why: "Value of 'draw 2 bonus cards, keep 1'. RISES across rounds: late you cannot steer your board, but you pick the better card for a board you can already see." },
+  { k: "egg", label: "Egg", max: 2.0, fixed: true,
+    why: "Terminal — 1 egg is 1 VP at scoring. Pinned by rule." },
+  { k: "cachedFood", label: "Cached food", max: 2.0, fixed: true,
+    why: "Terminal — 1 cached food is 1 VP at scoring. Pinned by rule." },
+  { k: "tuckedCard", label: "Tucked card", max: 2.0, fixed: true,
+    why: "Terminal — 1 tucked card is 1 VP at scoring. Pinned by rule." }
+];
+
+
+/* ---- the values panel ---------------------------------------------------------
+   Read-only. These were sliders, and dragging them was genuinely useful while the numbers
+   were still being argued about -- but every one of them is now either derived (the card
+   price, the food difficulty, the goal marginals, the predator odds) or pinned by rule
+   (an egg is a point). A control that can be moved implies the value is a matter of
+   opinion, and these are not any more. What is left is the reference table: what the model
+   thinks each thing is worth, in the round you are looking at. */
+function buildEvPanel() {
+  const el = document.getElementById("evPanel");
+  if (!el) return;
+  const P = evParams(), r = state.round - 1;
+
+  const cell = function (v, on) {
+    return '<td class="' + (on ? "evnow" : "") + '">' + (+v).toFixed(2) + "</td>";
+  };
+  let rows = "";
+  EV_SLIDERS.forEach(function (sl) {
+    rows += "<tr><th>" + sl.label + "</th>"
+      + [0, 1, 2, 3].map(function (i) {
+          return cell(P.resources[sl.k][i], i === r);
+        }).join("")
+      + "</tr>";
+  });
+
+  el.innerHTML =
+    '<div class="evhead"><span class="filt-lab">What things are worth</span></div>'
+    + '<table class="evtable evvals"><tr><th></th><th>R1</th><th>R2</th><th>R3</th>'
+    + '<th>R4</th></tr>' + rows + "</table>";
+}
+
+
+/* ---- ranking / round switches ------------------------------------------------- */
+function setRanking(key) {
+  evPopClose();
+  state.ranking = key;
+  document.getElementById("rkEarly").classList.toggle("on", key === "early");
+  document.getElementById("rkEthan").classList.toggle("on", key === "ethan");
+  const ethan = key === "ethan";
+  document.getElementById("roundPick").hidden = !ethan;
+  document.getElementById("evPanel").hidden = !ethan;
+  /* The masthead is hard-coded to the imported list ("Early-game rankings - v2.0",
+     "Tiers: Tuck and Cache YT"). Leaving that up while showing computed scores would
+     misattribute them, so retitle it and swap the credit. */
+  document.querySelectorAll(".eyebrow").forEach(e => {
+    e.textContent = ethan ? "Expected VP by round · round " + state.round
+                          : "Early-game rankings · v2.0";
+  });
+  const meta = document.querySelector(".mast-meta span");
+  if (meta) {
+    meta.innerHTML = ethan
+      ? 'Ranking: <b>computed expected VP</b> · Data &amp; icons: <b>Wingsearch</b>'
+      : 'Tiers: <b>Tuck and Cache YT</b> · Data &amp; icons: <b>Wingsearch</b>';
+  }
+  if (ethan) buildEvPanel();
+  evInvalidate();
+  render();
+}
+function setRound(n) {
+  evPopClose();
+  state.round = n;
+  document.querySelectorAll("#roundPick button").forEach(b =>
+    b.classList.toggle("on", +b.dataset.r === n));
+  if (isEthan()) {
+    document.querySelectorAll(".eyebrow").forEach(e => {
+      e.textContent = "Expected VP by round · round " + n;
+    });
+  }
+  evInvalidate();
+  buildEvPanel();
+  render();
+}
+function buildRankUI() {
+  document.getElementById("rkEarly").onclick = () => setRanking("early");
+  document.getElementById("rkEthan").onclick = () => setRanking("ethan");
+  document.querySelectorAll("#roundPick button").forEach(b => {
+    b.onclick = () => setRound(+b.dataset.r);
+  });
+}
+
+/* ---- score-bubble popover -----------------------------------------------------
+   Clicking the +/- bubble on a card shows every line that produced that number.
+   The scorer keeps an opt-in arithmetic trace (evScore(..., true)); this renders it.
+
+   The point is that no figure on the page should be un-auditable: each row names its
+   factors, the per-round engine rows show exactly where the decay comes from, and the
+   rows sum to the total that is printed on the bubble. */
+
+let _evPopFor = null;
+
+function evPopClose() {
+  const el = document.getElementById("evPop");
+  if (el) el.remove();
+  if (_evPopFor) { _evPopFor.setAttribute("aria-expanded", "false"); _evPopFor = null; }
+}
+
+function evN(v) { return (v >= 0 ? "+" : "\u2212") + Math.abs(v).toFixed(2); }
+
+/* Build the breakdown table for one bird at the current round. */
+function evTraceHTML(b) {
+  const s = evScore(EV_SPEC.get(b.id), state.round, evParams(), true);
+  const p = s.parts, t = p.trace, spec = EV_SPEC.get(b.id);
+  let h = "";
+
+  const row = function (label, v, eq, cls) {
+    return '<tr class="' + (cls || "") + '"><td class="l">' + label + "</td>"
+      + '<td class="d">' + (eq || "") + "</td>"
+      + '<td class="v ' + (v < 0 ? "evneg" : "evpos") + '">' + evN(v) + "</td></tr>";
+  };
+  const sec = function (label, v) {
+    return '<tr class="sec"><td class="l">' + label + "</td><td class=\"d\"></td>"
+      + '<td class="v ' + (v < 0 ? "evneg" : "evpos") + '">' + evN(v) + "</td></tr>";
+  };
+  const sub = function (label, eq, v) {
+    return '<tr class="subrow"><td class="l">' + label + "</td>"
+      + '<td class="d">' + (eq || "") + "</td>"
+      + '<td class="v">' + (v == null ? "" : evN(v)) + "</td></tr>";
+  };
+
+  /* A BLOCK header owns every row down to the next one. The model states a bird's worth
+     as PLAY REWARD + ACTIVATE REWARD - COST TO PLAY, and the breakdown is grouped to
+     match, so the popover reads in the same shape the model is written in. */
+  const blk = function (label, v, first) {
+    return '<tr class="blk' + (first ? " first" : "") + '"><td class="l">' + label
+      + "</td><td class=\"d\"></td>"
+      + '<td class="v ' + (v < 0 ? "evneg" : "evpos") + '">' + evN(v) + "</td></tr>";
+  };
+
+  /* Every group below sums exactly to the figure above it, because nothing between the
+     model and the screen rounds -- see evDisplay in ev_score.js. `K` is the same block by
+     another name; it is used only to decide whether a line exists at all, so that a term
+     worth 0.02 is listed (dimmed) rather than silently dropped. */
+  const K = p.blocks;
+  const D = evDisplay(s);
+  const dimIf = function (v) { return v === 0 ? "dim" : ""; };
+
+  /* The power's own value, rendered inside whichever block the power belongs to, with
+     one line per round it fires in: resource x price x firings, priced at the round the
+     firing HAPPENS in -- which is the whole reason a food engine decays and a tuck does
+     not. Figures only; the words that used to gloss them are what made this unreadable. */
+  const powerHTML = function (block) {
+    let x = "";
+    if (t.rows.length) {
+      x += sec("Power", D.lines[block].power);
+      const RESV = { card: "cardGain", food: "foodGain", egg: "egg" };
+      // Named, because a bare "x 0.95" on the end of a line is exactly the kind of figure
+      // this popover exists to get rid of.
+      const GATE_WHY = { spareEgg: "· the chance you have a spare egg to spend",
+                         spareFood: "· the chance you have spare food to spend",
+                         hand: "· the chance you have a card in hand" };
+      /* What the part of a firing's value that the named resource counts do NOT cover
+         actually is. Every number in this popover has to say what it is, and a bare
+         "+ 6.83" on the end of a line says nothing -- it was the one figure a reader
+         could not attach to anything. Keyed by atom kind, which is exact here: no core
+         bird mixes two kinds, so the row has exactly one reason.
+
+         Read against the atom cases in ev_score.js -- e.g. lay_egg returns
+         `n x eggFriction x egg`, so with `n eggs` named the remainder IS the friction. */
+      const REST_WHY = {
+        lay_egg: "egg friction", lay_each_nest: "egg friction",
+        all_lay_nest: "egg friction",
+        all_players: "net of what opponents gain",
+        each_player_die: "net of what opponents gain",
+        /* tuck_hand returns max(0, tucked - card + rider), so once the rider's resource is
+           named the remainder is the tuck LESS the card it costs -- which is why it is
+           often negative. Calling that "tucked" mislabelled the sign. */
+        tuck_hand: "tuck, net of the card spent",
+        tuck_deck: "tucked from the deck",
+        discard_food_tuck: "tuck, net of the food spent",
+        cache: "cached", gain_or_cache: "cached",
+        pred_dice: "hunt payout", repeat_pred: "re-trigger",
+        repeat_brown: "re-trigger",
+        move_bird: "repositioning",
+        draw_bonus: "from the bonus-card draw",   // a VP figure, not a count of cards
+        play_extra: "extra bird, net of its cost",
+        trade_wild: "trade margin", trade_egg_food: "trade margin",
+        trade_egg_card: "trade margin",
+        draft: "pick of the tray",
+        draw: "tray premium", draw_filter: "filtered"
+      };
+      const kinds = [];
+      (spec.atoms || []).forEach(function (a) {
+        if (kinds.indexOf(a.a) < 0) kinds.push(a.a);
+      });
+      // One atom kind -> name it. Two -> no single honest name, so say only that it is
+      // the rest of the power rather than inventing an attribution.
+      const restWhy = (kinds.length === 1 && REST_WHY[kinds[0]]) || "rest of the power";
+      t.rows.forEach(function (r, i) {
+        const P2 = evParams(), ri = r.round - 1;
+        let named = 0, parts = [];
+        // Every term after the first carries its own operator, so a power that gives
+        // with one hand and takes with the other reads as a sum rather than running
+        // two figures together.
+        const term = function (sign, body) {
+          return (parts.length ? (sign < 0 ? "\u2212 " : "+ ")
+                               : (sign < 0 ? "\u2212" : "")) + body;
+        };
+        /* A gate the atom already folded into its own quantities is divided back out here
+           and printed as its own factor. Otherwise "discard 1 [egg] to gain 2 [wild]"
+           reads as `1.9 food x 2.00 - 0.95 eggs x 1.00`, and NEITHER of those counts
+           appears on the card. Identical product -- 0.95 x (2 x 2.00 - 1 x 1.00) -- but
+           now every number in the line is one you can point at. */
+        const gate = r.gate && r.gate.p > 0.005 ? r.gate : null;
+        const gscale = gate ? 1 / gate.p : 1;
+        (r.gained || []).forEach(function (g) {
+          const price = P2.resources[RESV[g.res]][ri];
+          named += g.n * price;
+          /* Two places, always -- the same precision the VP column uses. Printing
+             "whatever precision the quantity actually has" is what put "3 food",
+             "4.0 eggs" and "1.25 cards" side by side in one popover. */
+          const q = Math.abs(g.n * gscale);
+          const one = Math.abs(q - 1) < 0.005;
+          const unit = g.res === "food" ? "food"                 // mass noun; never "foods"
+            : one ? g.res : g.res + "s";
+          // The price is VP per unit of that resource, so say so. A bare "x 2.00" was the
+          // figure in this popover that most needed explaining.
+          parts.push(term(g.n, q.toFixed(2) + " " + unit + " \u00d7 "
+                                + price.toFixed(2) + " VP/" + g.res));
+        });
+        /* Whatever the named resource counts do not cover -- a tuck, a cache, the egg
+           friction, the share an opponent takes -- NAMED, not left bare. The line still
+           equals what the model added, and now every number in it says what it is. */
+        const rest = r.per - named;
+        if (Math.abs(rest) > 0.005) {
+          parts.push(term(rest, Math.abs(rest).toFixed(2) + " " + restWhy));
+        }
+        /* A row worth nothing is not a term with a reason -- it is the power declining
+           to fire, which for the egg trades is exactly what happens once the food is
+           worth less than the egg. Say that instead of "0.00 trade margin". */
+        let nil = false;
+        if (!parts.length) {
+          nil = Math.abs(r.per) < 0.005;
+          parts.push(nil ? "0.00 — nothing worth taking this round"
+                         : r.per.toFixed(2) + " " + restWhy);
+        }
+        // Bracket the per-firing sum when there is more than one term, so the firing
+        // count clearly multiplies the whole thing and not just the last piece.
+        let inner = parts.length > 1 ? "(" + parts.join(" ") + ")" : parts[0];
+        /* A gate of 1.00 is not a factor, it is noise -- and since GATES went to best
+           case every gate IS 1.00, so this now suppresses the clause entirely. Kept
+           rather than deleted: it comes straight back if a gate is reintroduced. */
+        if (gate && gate.p < 0.9995) {
+          inner += " × " + gate.p.toFixed(2) + " " + GATE_WHY[gate.name];
+        }
+        // Nothing times a firing count is still nothing -- do not print the factor.
+        x += sub("round " + r.round,
+          inner + (nil || r.firings === 1
+            ? "" : " \u00d7 " + r.firings.toFixed(2) + " firings"),
+          D.rows[i]);
+      });
+    } else if (spec.color === "none") {
+      x += sub("Power", "", 0);
+    }
+    return x;
+  };
+
+  /* ---- off-row production
+     One mechanic, six combinations: forest supplies food, grassland eggs, wetland cards,
+     and handing you any of them from elsewhere lets you stop serving that row. For eggs it
+     is only the column-fee share of the grassland -- eggs as points are never satiable, so
+     that use can never free a turn. The tempo follows its power into the same block. */
+  const offRowHTML = function (block) {
+    if (!(K[block].tempo > 0.005)) return "";
+    let x = sec("Tempo", D.lines[block].tempo);
+    const P3 = evParams();
+    t.consol.forEach(function (c, i) {
+      // turns saved x what a turn is worth -- the same price the cost block charges
+      x += sub("round " + c.round,
+        (c.saved != null ? c.saved.toFixed(2) : "?") + " turns \u00d7 "
+          + P3.resources.action[c.round - 1].toFixed(2) + " VP/turn", D.consol[i]);
+    });
+    return x;
+  };
+
+  // ---- PLAY REWARD: everything the turn buys outright
+  const LP = D.lines.playReward;
+  h += blk("Play reward", D.playReward, true);
+  if (Math.abs(K.playReward.face) > 0.001) {
+    h += row("Face value", LP.face, (+spec.vp).toFixed(2) + " VP on the card",
+      dimIf(LP.face));
+  }
+  if (K.playReward.capacity > 0.001 || spec.eggLimit > 0) {
+    // Slots left for you x the chance a slot holds an egg at scoring. Both factors
+    // are named: "4.0 eggs x 0.50" read as if the 0.50 were a price, which it is not.
+    h += row("Egg capacity", LP.capacity,
+      p.freeSlots.toFixed(2) + " free slots \u00d7 " + p.eggFill.toFixed(2)
+        + " filled at scoring",
+      dimIf(LP.capacity));
+  }
+  if (p.oneTime) {
+    h += powerHTML("playReward");
+    h += offRowHTML("playReward");
+  }
+
+  // ---- ACTIVATE REWARD: what each firing is worth, times how often it fires
+  if (!p.oneTime) {
+    h += blk("Activate reward", D.activate);
+    h += powerHTML("activate");
+    h += offRowHTML("activate");
+  }
+
+  // ---- COST TO PLAY: the turn, and the resources the turn spends
+  const LC = D.lines.costToPlay;
+  h += blk("Cost to play", -D.costToPlay);
+  h += row("The turn", -LC.action,
+    "1.00 turn \u00d7 " + p.actionPrice.toFixed(2) + " VP/turn",
+    dimIf(LC.action));
+  if (Math.abs(K.costToPlay.food) > 0.001) {
+    // The pips printed on the card, full stop. This used to print an EFFECTIVE count --
+    // a 3-rodent cost paying about 4.25 -- which meant the one line in the popover that
+    // should be checkable straight off the card was the line you could not check.
+    h += row("Food", -LC.food,
+      (+spec.foodCost).toFixed(2) + " food \u00d7 " + p.foodPrice.toFixed(2)
+        + " VP/food",
+      dimIf(LC.food));
+  }
+  if (Math.abs(K.costToPlay.egg) > 0.001) {
+    h += row("Eggs", -LC.egg,
+      p.eggCostUnits.toFixed(2) + " eggs \u00d7 " + p.eggPrice.toFixed(2)
+        + " VP/egg",
+      dimIf(LC.egg));
+  }
+
+  h += '<tr class="tot"><td class="l">Total</td><td class="d"></td>'
+    + '<td class="v ' + (D.total < 0 ? "evneg" : "evpos") + '">' + evN(D.total)
+    + "</td></tr>";
+
+  const others = [1, 2, 3, 4].filter(function (n) { return n !== state.round; });
+  const chips = others.map(function (n) {
+    const o = evScore(spec, n, evParams());
+    return '<span class="evchip">R' + n + " " + fmtEV(o.total) + "</span>";
+  }).join("");
+
+  // The total also goes in the header: the breakdown can be taller than the popover, and
+  // the headline figure is the one line that must never require scrolling to.
+  return '<div class="evpop-head"><div><b>' + esc(b.name)
+    + ' <span class="evpop-tot ' + (D.total < 0 ? "evneg" : "evpos") + '">'
+    + evN(D.total) + "</span></b>"
+    + '<span class="evpop-sub">round ' + state.round + " \u00b7 "
+    + (spec.color === "none" ? "no power" : "sits in the " + p.habitat)
+    + (p.habOptions.length > 1 ? " (best of " + p.habOptions.join(", ") + ")" : "")
+    + '</span></div>'
+    + '<button class="evpop-x" id="evPopX" aria-label="Close">\u00d7</button></div>'
+    + '<table class="evpop-t">' + h + "</table>"
+    + '<div class="evpop-foot">other rounds ' + chips + "</div>";
+}
+
+/* Position the popover under its bubble, flipping above and clamping as needed. Called
+   again on scroll and resize so it stays anchored rather than being dismissed -- closing
+   on any scroll meant a click that itself nudged the page shut the popover instantly. */
+function evPopPlace() {
+  const el = document.getElementById("evPop");
+  if (!el || !_evPopFor) return;
+  const r = _evPopFor.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > window.innerHeight) { evPopClose(); return; }  // scrolled away
+  const w = el.offsetWidth, h = el.offsetHeight, pad = 8;
+  let left = r.left + r.width / 2 - w / 2;
+  left = Math.max(pad, Math.min(left, window.innerWidth - w - pad));
+  let top = r.bottom + 6;
+  if (top + h > window.innerHeight - pad) top = r.top - h - 6;   // flip above the bubble
+  // Neither placement is guaranteed to fit: a tall breakdown in a short window can push
+  // out either end, so clamp last.
+  top = Math.max(pad, Math.min(top, window.innerHeight - h - pad));
+  el.style.left = left + "px";
+  el.style.top = top + "px";
+}
+
+/* Open the popover anchored to the bubble that was clicked. */
+function evPopOpen(btn) {
+  const i = +btn.dataset.ev;
+  const b = BIRDS[i];
+  if (!b || !isEthan()) return;
+  const reopening = _evPopFor === btn;
+  evPopClose();
+  if (reopening) return;                 // clicking the same bubble again closes it
+
+  const el = document.createElement("div");
+  el.id = "evPop";
+  el.className = "evpop";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-label", b.name + " score breakdown");
+  el.innerHTML = evTraceHTML(b);
+  document.body.appendChild(el);
+
+  btn.setAttribute("aria-expanded", "true");
+  _evPopFor = btn;
+  evPopPlace();
+  const x = document.getElementById("evPopX");
+  if (x) x.onclick = function (e) { e.stopPropagation(); evPopClose(); };
+}
+
+document.addEventListener("click", function (e) {
+  const btn = e.target.closest && e.target.closest("[data-ev]");
+  if (btn) { e.preventDefault(); e.stopPropagation(); evPopOpen(btn); return; }
+  if (!e.target.closest || !e.target.closest("#evPop")) evPopClose();
+}, true);
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") evPopClose();
+});
+// Keep it pinned to its bubble; only a re-score or a change of round closes it.
+window.addEventListener("scroll", evPopPlace, true);
+window.addEventListener("resize", evPopPlace);
+
+/* Per-bird breakdown for the modal, so any number can be traced to its parts. */
+function evBreakdownHTML(b) {
+  const s = evOf(b);
+  if (!s) return "";
+  const p = s.parts, k = p.blocks, spec = EV_SPEC.get(b.id);
+  const D = evDisplay(s);
+  // Hide rows that contribute nothing (a round-1 play costs no eggs, a 0 VP bird has no
+  // face value). The total still reconciles; the noise does not help.
+  /* The three block rows are the frame, so they are always shown even at +0 -- hiding one
+     would leave a column that does not add up to the total beneath it. */
+  const line = (k, v, note) =>
+    '<tr><td>' + k + '</td><td class="' + (v < 0 ? "evneg" : "evpos") + '">'
+    + fmtEV(v) + '</td><td class="evnote">' + (note || "") + "</td></tr>";
+  const rounds = [1, 2, 3, 4].map(n => {
+    const t = evScore(spec, n, evParams());
+    return '<span class="evchip' + (n === state.round ? " on" : "") + '">R' + n
+      + " " + fmtEV(t.total) + "</span>";
+  }).join("");
+
+  const timing = { brown: "on each " + p.habitat + " activation", white: "once, when played",
+                   pink: "when an opponent triggers it", none: "no power" }[spec.color];
+  return '<div class="msec"><h3>Expected VP · round ' + state.round + "</h3>"
+    + '<p class="evnotes" style="margin:0 0 8px">Click the score bubble on any card for '
+    + 'the line-by-line arithmetic.</p>'
+    + '<div class="evrounds">' + rounds + "</div>"
+    + '<table class="evbreak">'
+    /* Three rows, in the shape the model is written in. The per-line arithmetic behind
+       each one is a click away in the score-bubble popover, so repeating it here only
+       buries the shape. */
+    + line("Play reward", D.playReward, (function () {
+        const w = [];
+        if (Math.abs(k.playReward.face) > 0.05) w.push(spec.vp + " face");
+        if (k.playReward.power > 0.05) w.push("one-time power");
+        if (k.playReward.tempo > 0.05) w.push("off-row tempo");
+        if (k.playReward.capacity > 0.05) w.push("egg limit " + spec.eggLimit);
+        return w.join(" · ");
+      })())
+    + line("Activate reward", D.activate, (function () {
+        if (spec.color === "none") return "";
+        const w = [timing + " · " + p.activations.toFixed(2) + " firing"
+          + (Math.abs(p.activations - 1) < 0.05 ? "" : "s") + " left"];
+        const NATIVE = { food: "forest", egg: "grassland", card: "wetland" };
+        const cov = [];
+        ["food", "card", "egg"].forEach(function (res) {
+          const c = (p.cover || {})[res] || 0;
+          if (c > 0.02) cov.push(NATIVE[res] + " " + Math.round(c * 100) + "%");
+        });
+        if (k.activate.tempo > 0.05 && cov.length) {
+          w.push("supplies what " + cov.join(" + ") + " normally has to, so those turns "
+            + "move to the grassland");
+        }
+        return w.join(" · ");
+      })())
+    + line("Cost to play", -D.costToPlay,
+        "1 turn" + (spec.foodCost ? " · " + spec.foodCost + " food" : "")
+        + (p.eggCostUnits > 0.05 ? " · " + p.eggCostUnits.toFixed(2)
+           + " egg column fee" : ""))
+    + '<tr class="evtot"><td>Total</td><td class="' + (D.total < 0 ? "evneg" : "evpos") + '">'
+    + fmtEV(D.total) + '</td><td class="evnote">'
+    + (D.total < 0 ? "not worth a turn this round" : "") + "</td></tr>"
+    + "</table>"
+    + (p.eggsLaid > 0 ? '<p class="evnotes">Lays ' + p.eggsLaid.toFixed(2)
+        + ' egg' + (Math.abs(p.eggsLaid - 1) < 0.05 ? "" : "s") + ' on itself before hitting its limit of '
+        + (+spec.eggLimit).toFixed(2) + ".</p>" : "")
+    + "</div>";
+}
+
+/* ==== END Ethan Rankings ==== */
 const HABS=[{key:"Forest",icon:"forest"},{key:"Grassland",icon:"grassland"},{key:"Wetland",icon:"wetland"}];
 const FOOD_ICON={Invertebrate:"invertebrate",Seed:"seed",Fish:"fish",Fruit:"fruit",Rodent:"rodent",Nectar:"nectar"};
 const NEST_ICON={platform:"platform",bowl:"bowl",cavity:"cavity",ground:"ground",wild:"star",none:"none"};
@@ -461,9 +2093,12 @@ function cardHTML(b,i){
   const band = hasPower(b)
     ? `<div class="band band-${b.color||'white'}">${bicon}<span class="ptext">${powText(b.power)}</span></div>`
     : `<div class="band nopow"><span>No special power.</span></div>`;
-  const tierPill=`<span class="tiertag" style="background:${(ETIER_META[b.etier]||{color:'#8a8a8a'}).color}">${rankTag(b)}</span>`;
+  const tierPill=`<span class="tiertag" style="background:${tierMetaOf(b).color||'#8a8a8a'}">${rankTag(b)}</span>`;
+  // Under Ethan Rankings the tier letter alone hides the margin, so show the number too.
+  // It is a BUTTON, not a span: clicking it opens the line-by-line arithmetic.
+  const evPill=isEthan()&&evOf(b)?`<button type="button" class="evtag${evOf(b).total<0?' neg':''}" data-ev="${i}" aria-expanded="false" title="How is this score calculated?">${fmtEV(evOf(b).total)}</button>`:"";
   return `<div class="cardwrap"><div class="cardscale">
-    <div class="tierbadges">${tierPill}</div>
+    <div class="tierbadges">${tierPill}${evPill}</div>
     <article class="card" tabindex="0" data-i="${i}">
     <div class="tex"></div>
     <div class="namebar"><h3>${esc(b.name)}</h3><span class="sci">${esc(b.sci||"")}</span></div>
@@ -605,6 +2240,10 @@ function normEffect(t){
 const RA=k=>[Math.min.apply(0,BIRDS.map(b=>b[k]||0)),Math.max.apply(0,BIRDS.map(b=>b[k]||0))];
 let R_VP=[0,0], R_EGG=[0,0], R_WING=[0,0];  // assigned in initApp() once BIRDS is decrypted
 let state={view:"gallery",q:"",tiers:new Set(),habs:new Set(),sortKey:"rank",sortDir:1,
+  ranking:"early",          // "early" (Tuck and Cache) | "ethan" (expected VP)
+  round:1,                  // Ethan Rankings: which round the bird is played at the start of
+  // the values panel is read-only; every number comes from EV_PARAMS
+
   foods:new Set(),nests:new Set(),timing:new Set(),effects:new Set(),effectTexts:new Set(),
   range:{vp:R_VP.slice(),egg:R_EGG.slice(),wing:R_WING.slice()}};
 function matches(b){
@@ -683,13 +2322,16 @@ function _ranks(){                                           // id -> {seq, rank
   }
   return _rankMap;
 }
+// Rank map for the ACTIVE ranking: the transcribed photo order for Tuck and Cache,
+// or expected-VP order for the selected round.
+function _activeRanks(){return isEthan()?_evRanks():_ranks();}
 function rankOf(b){
-  const r=_ranks().get(b.id);
+  const r=_activeRanks().get(b.id);
   return r?r.seq:Number.MAX_SAFE_INTEGER;                    // unranked (new data) sorts last, A–Z
 }
 // The bird's id in the tier list: tier plus its place in that tier's strength order, e.g. "S.01".
 function rankTag(b){
-  const ab=(ETIER_META[b.etier]||{}).ab||b.etier||"?", r=_ranks().get(b.id);
+  const t=tierOf(b), ab=(ETIER_META[t]||{}).ab||t||"?", r=_activeRanks().get(b.id);
   return r?ab+"."+String(r.rank).padStart(2,"0"):ab;
 }
 const byRank=(x,y)=>(rankOf(x)-rankOf(y))||x.name.localeCompare(y.name);
@@ -801,6 +2443,7 @@ function openModal(i){
       </div>
     </div>
     <div class="mbody">
+      ${isEthan()?evBreakdownHTML(b):""}
       <div class="msec"><h3>Power &middot; ${BANDCAT[b.color]||"None"}</h3>
         <div class="mpower">${hasPower(b)?powText(b.power):"This bird has no special power."}</div></div>
       <div class="msec"><h3>Food cost</h3><div class="mrow">${costHTML(b)}</div></div>
@@ -907,7 +2550,7 @@ function buildEffects(){
     const nt=normEffect(t);                             // grouping key
     es.filter(k=>catKeys.has(k)).forEach(ck=>{
       const m=(texts[ck]=texts[ck]||{}); const e=(m[nt]=m[nt]||{n:0,tiers:{}});
-      e.n++; if(b.etier) e.tiers[b.etier]=(e.tiers[b.etier]||0)+1;   // early-game tier tally
+      e.n++; {const _t=tierOf(b); if(_t) e.tiers[_t]=(e.tiers[_t]||0)+1;}   // active-ranking tier tally
     });
   });
   host.innerHTML="";
@@ -1051,7 +2694,7 @@ document.getElementById("themeBtn").onclick=()=>{const cur=document.documentElem
 function initApp(){
   applyEtier();
   R_VP=RA("vp"); R_EGG=RA("egg"); R_WING=RA("wing");
-  buildFilters();buildAdvanced();buildSort();updateSortUI();updateAdvCount();render();
+  buildFilters();buildAdvanced();buildSort();buildRankUI();updateSortUI();updateAdvCount();render();
 }
 // ---- Encrypted content gate ----
 // The bird data (incl. images) is stored only as AES-GCM ciphertext in BIRDS_ENC.

@@ -1,0 +1,375 @@
+### T01  n=15  color=white
+TEXT: Draw N new bonus cards and keep N.
+   - Atlantic Puffin                id=17   vp=8 food=3 egg=1 hab=W | Draw 2 new bonus cards and keep 1.
+   - Bell's Vireo                   id=26   vp=4 food=2 egg=2 hab=F/G | Draw 2 new bonus cards and keep 1.
+   - California Condor              id=58   vp=1 food=0 egg=1 hab=F/G/W | Draw 2 new bonus cards and keep 1.
+   - Cassin's Finch                 id=65   vp=4 food=2 egg=3 hab=F | Draw 2 new bonus cards and keep 1.
+   - Cerulean Warbler               id=68   vp=4 food=2 egg=2 hab=F | Draw 2 new bonus cards and keep 1.
+   - Chestnut-Collared Longspur     id=70   vp=5 food=3 egg=4 hab=G | Draw 2 new bonus cards and keep 1.
+   - Greater Prairie-Chicken        id=139  vp=5 food=3 egg=4 hab=G | Draw 2 new bonus cards and keep 1.
+   - King Rail                      id=158  vp=4 food=3 egg=6 hab=W | Draw 2 new bonus cards and keep 1.
+   - Painted Bunting                id=183  vp=5 food=3 egg=4 hab=G | Draw 2 new bonus cards and keep 1.
+   - Red-Cockaded Woodpecker        id=201  vp=4 food=2 egg=2 hab=F | Draw 2 new bonus cards and keep 1.
+   - Roseate Spoonbill              id=210  vp=6 food=3 egg=2 hab=W | Draw 2 new bonus cards and keep 1.
+   - Spotted Owl                    id=226  vp=5 food=2 egg=1 hab=F | Draw 2 new bonus cards and keep 1.
+   - Sprague's Pipit                id=229  vp=3 food=2 egg=3 hab=G | Draw 2 new bonus cards and keep 1.
+   - Whooping Crane                 id=250  vp=6 food=3 egg=1 hab=W | Draw 2 new bonus cards and keep 1.
+   - Wood Stork                     id=256  vp=6 food=3 egg=2 hab=W | Draw 2 new bonus cards and keep 1.
+
+### T02  n=10  color=brown
+TEXT: Look at a [card] from the deck. If less than Ncm, tuck it behind this bird. If not, discard it.
+   - Barred Owl                     id=24   vp=3 food=1 egg=2 hab=F | Look at a [card] from the deck. If less than 75cm, tuck it behind this bird. If not, discard it
+   - Cooper's Hawk                  id=95   vp=3 food=1 egg=2 hab=F | Look at a [card] from the deck. If less than 75cm, tuck it behind this bird. If not, discard it
+   - Golden Eagle                   id=129  vp=8 food=3 egg=1 hab=G/W | Look at a [card] from the deck. If less than 100cm, tuck it behind this bird. If not, discard i
+   - Great Horned Owl               id=136  vp=8 food=3 egg=2 hab=F | Look at a [card] from the deck. If less than 100cm, tuck it behind this bird. If not, discard i
+   - Greater Roadrunner             id=140  vp=7 food=3 egg=2 hab=G | Look at a [card] from the deck. If less than 50cm, tuck it behind this bird. If not, discard it
+   - Northern Harrier               id=179  vp=3 food=1 egg=2 hab=G/W | Look at a [card] from the deck. If less than 75cm, tuck it behind this bird. If not, discard it
+   - Peregrine Falcon               id=186  vp=5 food=2 egg=2 hab=G/W | Look at a [card] from the deck. If less than 100cm, tuck it behind this bird. If not, discard i
+   - Red-Shouldered Hawk            id=205  vp=3 food=1 egg=2 hab=F | Look at a [card] from the deck. If less than 75cm, tuck it behind this bird. If not, discard it
+   - Red-Tailed Hawk                id=206  vp=5 food=2 egg=2 hab=F/G/W | Look at a [card] from the deck. If less than 75cm, tuck it behind this bird. If not, discard it
+   - Swainson's Hawk                id=232  vp=5 food=2 egg=2 hab=G | Look at a [card] from the deck. If less than 75cm, tuck it behind this bird. If not, discard it
+
+### T03  n=9  color=brown
+TEXT: Tuck N [card] from your hand behind this bird. If you do, draw N [card].
+   - American Coot                  id=5    vp=3 food=2 egg=5 hab=W | Tuck 1 [card] from your hand behind this bird. If you do, draw 1 [card].
+   - American Robin                 id=11   vp=1 food=1 egg=4 hab=F/G | Tuck 1 [card] from your hand behind this bird. If you do, draw 1 [card].
+   - Barn Swallow                   id=23   vp=1 food=1 egg=3 hab=G/W | Tuck 1 [card] from your hand behind this bird. If you do, draw 1 [card].
+   - House Finch                    id=151  vp=3 food=2 egg=6 hab=F/G/W | Tuck 1 [card] from your hand behind this bird. If you do, draw 1 [card].
+   - Purple Martin                  id=192  vp=2 food=1 egg=3 hab=G/W | Tuck 1 [card] from your hand behind this bird. If you do, draw 1 [card].
+   - Ring-Billed Gull               id=208  vp=4 food=2 egg=2 hab=W | Tuck 1 [card] from your hand behind this bird. If you do, draw 1 [card].
+   - Tree Swallow                   id=234  vp=3 food=2 egg=4 hab=W | Tuck 1 [card] from your hand behind this bird. If you do, draw 1 [card].
+   - Violet-Green Swallow           id=239  vp=3 food=2 egg=3 hab=F/G/W | Tuck 1 [card] from your hand behind this bird. If you do, draw 1 [card].
+   - Yellow-Rumped Warbler          id=261  vp=1 food=1 egg=4 hab=F | Tuck 1 [card] from your hand behind this bird. If you do, draw 1 [card].
+
+### T04  n=8  color=brown
+TEXT: If this bird is to the right of all other birds in its habitat, move it to another habitat.
+   - Bewick's Wren                  id=28   vp=4 food=3 egg=3 hab=F/G/W | If this bird is to the right of all other birds in its habitat, move it to another habitat.
+   - Blue Grosbeak                  id=42   vp=4 food=3 egg=3 hab=F/G/W | If this bird is to the right of all other birds in its habitat, move it to another habitat.
+   - Chimney Swift                  id=72   vp=3 food=2 egg=2 hab=F/G/W | If this bird is to the right of all other birds in its habitat, move it to another habitat.
+   - Common Nighthawk               id=89   vp=3 food=2 egg=2 hab=F/G/W | If this bird is to the right of all other birds in its habitat, move it to another habitat.
+   - Lincoln's Sparrow              id=161  vp=3 food=2 egg=2 hab=F/G/W | If this bird is to the right of all other birds in its habitat, move it to another habitat.
+   - Song Sparrow                   id=225  vp=0 food=1 egg=5 hab=F/G/W | If this bird is to the right of all other birds in its habitat, move it to another habitat.
+   - White-Crowned Sparrow          id=246  vp=2 food=2 egg=5 hab=F/G/W | If this bird is to the right of all other birds in its habitat, move it to another habitat.
+   - Yellow-Breasted Chat           id=259  vp=5 food=3 egg=3 hab=F/G/W | If this bird is to the right of all other birds in its habitat, move it to another habitat.
+
+### T05  n=8  color=brown
+TEXT: Draw N [card]. If you do, discard N [card] from your hand at the end of your turn.
+   - Black Tern                     id=31   vp=4 food=1 egg=2 hab=W | Draw 1 [card]. If you do, discard 1 [card] from your hand at the end of your turn.
+   - Clark's Grebe                  id=74   vp=5 food=1 egg=2 hab=W | Draw 1 [card]. If you do, discard 1 [card] from your hand at the end of your turn.
+   - Common Yellowthroat            id=94   vp=1 food=1 egg=4 hab=W | Draw 2 [card]. If you do, discard 1 [card] from your hand at the end of your turn.
+   - Forster's Tern                 id=126  vp=4 food=1 egg=2 hab=W | Draw 1 [card]. If you do, discard 1 [card] from your hand at the end of your turn.
+   - Pied-Billed Grebe              id=187  vp=0 food=1 egg=4 hab=W | Draw 2 [card]. If you do, discard 1 [card] from your hand at the end of your turn.
+   - Red-Breasted Merganser         id=199  vp=3 food=2 egg=4 hab=W | Draw 2 [card]. If you do, discard 1 [card] from your hand at the end of your turn.
+   - Ruddy Duck                     id=213  vp=0 food=1 egg=5 hab=W | Draw 2 [card]. If you do, discard 1 [card] from your hand at the end of your turn.
+   - Wood Duck                      id=255  vp=4 food=3 egg=4 hab=F/W | Draw 2 [card]. If you do, discard 1 [card] from your hand at the end of your turn.
+
+### T06  n=7  color=brown
+TEXT: Roll all dice not in birdfeeder. If any are [rodent], cache N [rodent] from the supply on this bird.
+   - American Kestrel               id=8    vp=5 food=2 egg=3 hab=G | Roll all dice not in birdfeeder. If any are [rodent], cache 1 [rodent] from the supply on this 
+   - Barn Owl                       id=22   vp=5 food=2 egg=4 hab=F/G/W | Roll all dice not in birdfeeder. If any are [rodent], cache 1 [rodent] from the supply on this 
+   - Broad-Winged Hawk              id=51   vp=4 food=1 egg=2 hab=F | Roll all dice not in birdfeeder. If any are [rodent], cache 1 [rodent] from the supply on this 
+   - Burrowing Owl                  id=56   vp=5 food=2 egg=4 hab=G | Roll all dice not in birdfeeder. If any are [rodent], cache 1 [rodent] from the supply on this 
+   - Eastern Screech-Owl            id=106  vp=4 food=1 egg=2 hab=F | Roll all dice not in birdfeeder. If any are [rodent], cache 1 [rodent] from the supply on this 
+   - Ferruginous Hawk               id=124  vp=6 food=2 egg=2 hab=G | Roll all dice not in birdfeeder. If any are [rodent], cache 1 [rodent] from the supply on this 
+   - Mississippi Kite               id=167  vp=4 food=1 egg=1 hab=F/G | Roll all dice not in birdfeeder. If any are [rodent], cache 1 [rodent] from the supply on this 
+
+### T07  n=6  color=brown
+TEXT: Gain N [seed] from the birdfeeder, if available. You may cache it on this bird.
+   - Acorn Woodpecker               id=2    vp=5 food=3 egg=4 hab=F | Gain 1 [seed] from the birdfeeder, if available. You may cache it on this bird.
+   - Blue Jay                       id=43   vp=3 food=2 egg=2 hab=F | Gain 1 [seed] from the birdfeeder, if available. You may cache it on this bird.
+   - Clark's Nutcracker             id=75   vp=5 food=3 egg=2 hab=F | Gain 1 [seed] from the birdfeeder, if available. You may cache it on this bird.
+   - Red-Bellied Woodpecker         id=198  vp=1 food=1 egg=3 hab=F | Gain 1 [seed] from the birdfeeder, if available. You may cache it on this bird.
+   - Red-Headed Woodpecker          id=203  vp=4 food=3 egg=3 hab=F/G/W | Gain 1 [seed] from the birdfeeder, if available. You may cache it on this bird.
+   - Steller's Jay                  id=231  vp=5 food=3 egg=2 hab=F | Gain 1 [seed] from the birdfeeder, if available. You may cache it on this bird.
+
+### T08  n=6  color=None
+TEXT: (no power)
+   - American Woodcock              id=13   vp=9 food=3 egg=2 hab=F/G | 
+   - Blue-Winged Warbler            id=45   vp=8 food=2 egg=2 hab=F/G | 
+   - Hooded Warbler                 id=149  vp=7 food=2 egg=3 hab=F | 
+   - Prothonotary Warbler           id=190  vp=8 food=3 egg=4 hab=F/W | 
+   - Trumpeter Swan                 id=235  vp=9 food=3 egg=2 hab=W | 
+   - Wild Turkey                    id=251  vp=8 food=3 egg=5 hab=F/G | 
+
+### T09  n=6  color=brown
+TEXT: Roll all dice not in birdfeeder. If any are [fish], cache N [fish] from the supply on this bird.
+   - Anhinga                        id=14   vp=6 food=2 egg=2 hab=W | Roll all dice not in birdfeeder. If any are [fish], cache 1 [fish] from the supply on this bird
+   - Black Skimmer                  id=30   vp=6 food=2 egg=2 hab=W | Roll all dice not in birdfeeder. If any are [fish], cache 1 [fish] from the supply on this bird
+   - Common Merganser               id=87   vp=5 food=2 egg=4 hab=W | Roll all dice not in birdfeeder. If any are [fish], cache 1 [fish] from the supply on this bird
+   - Snowy Egret                    id=223  vp=4 food=1 egg=2 hab=W | Roll all dice not in birdfeeder. If any are [fish], cache 1 [fish] from the supply on this bird
+   - White-Faced Ibis               id=247  vp=8 food=3 egg=2 hab=W | Roll all dice not in birdfeeder. If any are [fish], cache 1 [fish] from the supply on this bird
+   - Willet                         id=252  vp=4 food=1 egg=2 hab=W | Roll all dice not in birdfeeder. If any are [fish], cache 1 [fish] from the supply on this bird
+
+### T10  n=6  color=brown
+TEXT: Tuck N [card] from your hand behind this bird. If you do, you may also lay N [egg] on this bird.
+   - Brewer's Blackbird             id=50   vp=3 food=2 egg=3 hab=G | Tuck 1 [card] from your hand behind this bird. If you do, you may also lay 1 [egg] on this bird
+   - Bushtit                        id=57   vp=2 food=2 egg=5 hab=F/G/W | Tuck 1 [card] from your hand behind this bird. If you do, you may also lay 1 [egg] on this bird
+   - Common Grackle                 id=83   vp=3 food=2 egg=3 hab=F/G/W | Tuck 1 [card] from your hand behind this bird. If you do, you may also lay 1 [egg] on this bird
+   - Dickcissel                     id=98   vp=4 food=3 egg=3 hab=G | Tuck 1 [card] from your hand behind this bird. If you do, you may also lay 1 [egg] on this bird
+   - Red-Winged Blackbird           id=207  vp=2 food=1 egg=3 hab=G/W | Tuck 1 [card] from your hand behind this bird. If you do, you may also lay 1 [egg] on this bird
+   - Yellow-Headed Blackbird        id=260  vp=4 food=2 egg=3 hab=W | Tuck 1 [card] from your hand behind this bird. If you do, you may also lay 1 [egg] on this bird
+
+### T11  n=5  color=brown
+TEXT: Discard N [egg] from any of your other birds to gain N [wild] from the supply.
+   - American Crow                  id=6    vp=4 food=1 egg=2 hab=F/G/W | Discard 1 [egg] from any of your other birds to gain 1 [wild] from the supply.
+   - Black-Crowned Night-Heron      id=37   vp=9 food=3 egg=2 hab=W | Discard 1 [egg] from any of your other birds to gain 1 [wild] from the supply.
+   - Chihuahuan Raven               id=71   vp=4 food=3 egg=3 hab=G | Discard 1 [egg] from any of your other birds to gain 2 [wild] from the supply.
+   - Common Raven                   id=91   vp=5 food=3 egg=2 hab=F/G/W | Discard 1 [egg] from any of your other birds to gain 2 [wild] from the supply.
+   - Fish Crow                      id=125  vp=6 food=2 egg=2 hab=F/G/W | Discard 1 [egg] from any of your other birds to gain 1 [wild] from the supply.
+
+### T12  n=5  color=brown
+TEXT: All players draw N [card] from the deck.
+   - Canvasback                     id=61   vp=4 food=2 egg=4 hab=W | All players draw 1 [card] from the deck.
+   - Northern Shoveler              id=181  vp=7 food=3 egg=4 hab=W | All players draw 1 [card] from the deck.
+   - Purple Gallinule               id=191  vp=7 food=3 egg=4 hab=W | All players draw 1 [card] from the deck.
+   - Spotted Sandpiper              id=227  vp=5 food=1 egg=2 hab=W | All players draw 1 [card] from the deck.
+   - Wilson's Snipe                 id=253  vp=5 food=1 egg=2 hab=W | All players draw 1 [card] from the deck.
+
+### T13  n=5  color=brown
+TEXT: Cache N [seed] from the supply on this bird.
+   - Carolina Chickadee             id=62   vp=2 food=1 egg=3 hab=F | Cache 1 [seed] from the supply on this bird.
+   - Juniper Titmouse               id=156  vp=4 food=2 egg=3 hab=F | Cache 1 [seed] from the supply on this bird.
+   - Mountain Chickadee             id=171  vp=2 food=1 egg=3 hab=F | Cache 1 [seed] from the supply on this bird.
+   - Red-Breasted Nuthatch          id=200  vp=2 food=1 egg=3 hab=F | Cache 1 [seed] from the supply on this bird.
+   - White-Breasted Nuthatch        id=245  vp=2 food=1 egg=3 hab=F | Cache 1 [seed] from the supply on this bird.
+
+### T14  n=4  color=brown
+TEXT: Lay N [egg] on any bird.
+   - Baird's Sparrow                id=19   vp=3 food=2 egg=2 hab=G | Lay 1 [egg] on any bird.
+   - Cassin's Sparrow               id=66   vp=3 food=2 egg=2 hab=G | Lay 1 [egg] on any bird.
+   - Chipping Sparrow               id=73   vp=1 food=1 egg=3 hab=F/G | Lay 1 [egg] on any bird.
+   - Grasshopper Sparrow            id=130  vp=2 food=1 egg=2 hab=G | Lay 1 [egg] on any bird.
+
+### T15  n=4  color=brown
+TEXT: Lay N [egg] on this bird.
+   - California Quail               id=59   vp=3 food=3 egg=6 hab=F/G | Lay 1 [egg] on this bird.
+   - Mourning Dove                  id=172  vp=0 food=1 egg=5 hab=F/G/W | Lay 1 [egg] on this bird.
+   - Northern Bobwhite              id=174  vp=5 food=3 egg=6 hab=G | Lay 1 [egg] on this bird.
+   - Scaled Quail                   id=219  vp=0 food=1 egg=6 hab=G | Lay 1 [egg] on this bird.
+
+### T16  n=4  color=white
+TEXT: Play an additional bird in your [forest]. Pay its normal cost.
+   - Downy Woodpecker               id=100  vp=3 food=1 egg=2 hab=F | Play an additional bird in your [forest]. Pay its normal cost.
+   - Red-Eyed Vireo                 id=202  vp=3 food=1 egg=2 hab=F | Play an additional bird in your [forest]. Pay its normal cost.
+   - Ruby-Crowned Kinglet           id=211  vp=2 food=1 egg=3 hab=F | Play an additional bird in your [forest]. Pay its normal cost.
+   - Tufted Titmouse                id=236  vp=2 food=1 egg=3 hab=F | Play an additional bird in your [forest]. Pay its normal cost.
+
+### T17  n=3  color=pink
+TEXT: When another player's [predator] succeeds, gain N [die] from the birdfeeder.
+   - Black Vulture                  id=32   vp=2 food=0 egg=1 hab=F | When another player's [predator] succeeds, gain 1 [die] from the birdfeeder.
+   - Black-Billed Magpie            id=35   vp=3 food=2 egg=3 hab=G | When another player's [predator] succeeds, gain 1 [die] from the birdfeeder.
+   - Turkey Vulture                 id=237  vp=1 food=0 egg=1 hab=F/G/W | When another player's [predator] succeeds, gain 1 [die] from the birdfeeder.
+
+### T18  n=3  color=brown
+TEXT: Discard N [seed] to tuck N [card] from the deck behind this bird.
+   - Black-Bellied Whistling-Duck   id=34   vp=2 food=2 egg=5 hab=W | Discard 1 [seed] to tuck 2 [card] from the deck behind this bird.
+   - Canada Goose                   id=60   vp=3 food=2 egg=3 hab=G/W | Discard 1 [seed] to tuck 2 [card] from the deck behind this bird.
+   - Sandhill Crane                 id=215  vp=5 food=3 egg=1 hab=G/W | Discard 1 [seed] to tuck 2 [card] from the deck behind this bird.
+
+### T19  n=3  color=white
+TEXT: Draw N [card].
+   - Black-Necked Stilt             id=39   vp=4 food=2 egg=2 hab=W | Draw 2 [card].
+   - Carolina Wren                  id=63   vp=1 food=1 egg=5 hab=F | Draw 2 [card].
+   - Mallard                        id=166  vp=0 food=1 egg=4 hab=W | Draw 1 [card].
+
+### T20  n=3  color=brown
+TEXT: Gain N [invertebrate] from the supply.
+   - Blue-Gray Gnatcatcher          id=44   vp=1 food=1 egg=3 hab=F | Gain 1 [invertebrate] from the supply.
+   - Painted Whitestart             id=184  vp=1 food=1 egg=3 hab=F | Gain 1 [invertebrate] from the supply.
+   - Yellow-Bellied Sapsucker       id=257  vp=3 food=2 egg=3 hab=F | Gain 1 [invertebrate] from the supply.
+
+### T21  n=3  color=pink
+TEXT: When another player takes the “lay eggs” action, lay N [egg] on a bird with a [bowl] nest.
+   - Bronzed Cowbird                id=52   vp=5 food=2 egg=0 hab=G | When another player takes the “lay eggs” action, lay 1 [egg] on a bird with a [bowl] nest.
+   - Brown-Headed Cowbird           id=54   vp=3 food=1 egg=0 hab=G | When another player takes the “lay eggs” action, lay 1 [egg] on a bird with a [bowl] nest.
+   - Yellow-Billed Cuckoo           id=258  vp=5 food=3 egg=2 hab=F | When another player takes the “lay eggs” action, lay 1 [egg] on a bird with a [bowl] nest.
+
+### T22  n=3  color=white
+TEXT: Play an additional bird in your [grassland]. Pay its normal cost.
+   - Eastern Bluebird               id=102  vp=4 food=2 egg=5 hab=G | Play an additional bird in your [grassland]. Pay its normal cost.
+   - Mountain Bluebird              id=170  vp=4 food=2 egg=5 hab=G | Play an additional bird in your [grassland]. Pay its normal cost.
+   - Savannah Sparrow               id=216  vp=2 food=1 egg=3 hab=G | Play an additional bird in your [grassland]. Pay its normal cost.
+
+### T23  n=2  color=brown
+TEXT: Player(s) with the fewest birds in their [wetland] draw N [card].
+   - American Bittern               id=4    vp=7 food=3 egg=2 hab=W | Player(s) with the fewest birds in their [wetland] draw 1 [card].
+   - Common Loon                    id=86   vp=6 food=2 egg=1 hab=W | Player(s) with the fewest birds in their [wetland] draw 1 [card].
+
+### T24  n=2  color=white
+TEXT: Gain N [seed] from the supply.
+   - American Goldfinch             id=7    vp=3 food=2 egg=3 hab=G | Gain 3 [seed] from the supply.
+   - Spotted Towhee                 id=228  vp=0 food=1 egg=4 hab=F/G | Gain 1 [seed] from the supply.
+
+### T25  n=2  color=brown
+TEXT: Discard N [fish] to tuck N [card] from the deck behind this bird.
+   - American White Pelican         id=12   vp=5 food=2 egg=1 hab=W | Discard 1 [fish] to tuck 2 [card] from the deck behind this bird.
+   - Double-Crested Cormorant       id=99   vp=3 food=2 egg=3 hab=W | Discard 1 [fish] to tuck 2 [card] from the deck behind this bird.
+
+### T26  n=2  color=brown
+TEXT: Each player gains N [die] from the birdfeeder, starting with the player of your choice.
+   - Anna's Hummingbird             id=15   vp=4 food=1 egg=2 hab=F/G/W | Each player gains 1 [die] from the birdfeeder, starting with the player of your choice.
+   - Ruby-Throated Hummingbird      id=212  vp=4 food=1 egg=2 hab=F/G/W | Each player gains 1 [die] from the birdfeeder, starting with the player of your choice.
+
+### T27  n=2  color=brown
+TEXT: All players gain N [fruit] from the supply.
+   - Baltimore Oriole               id=21   vp=9 food=3 egg=2 hab=F | All players gain 1 [fruit] from the supply.
+   - Black-Chinned Hummingbird      id=36   vp=4 food=1 egg=2 hab=F/G/W | All players gain 1 [fruit] from the supply.
+
+### T28  n=2  color=brown
+TEXT: Tuck N [card] from your hand behind this bird. If you do, gain N [seed] from the supply.
+   - Dark-Eyed Junco                id=97   vp=3 food=2 egg=3 hab=F/G | Tuck 1 [card] from your hand behind this bird. If you do, gain 1 [seed] from the supply.
+   - Pine Siskin                    id=189  vp=3 food=2 egg=2 hab=F | Tuck 1 [card] from your hand behind this bird. If you do, gain 1 [seed] from the supply.
+
+### T29  n=2  color=brown
+TEXT: All players gain N [invertebrate] from the supply.
+   - Eastern Phoebe                 id=105  vp=3 food=1 egg=4 hab=F/G/W | All players gain 1 [invertebrate] from the supply.
+   - Scissor-Tailed Flycatcher      id=220  vp=8 food=3 egg=2 hab=G | All players gain 1 [invertebrate] from the supply.
+
+### T30  n=2  color=brown
+TEXT: Discard N [egg] to draw N [card].
+   - Franklin's Gull                id=127  vp=3 food=2 egg=2 hab=G/W | Discard 1 [egg] to draw 2 [card].
+   - Killdeer                       id=157  vp=1 food=1 egg=3 hab=G/W | Discard 1 [egg] to draw 2 [card].
+
+### T31  n=2  color=brown
+TEXT: Repeat a brown power on another bird in this habitat.
+   - Gray Catbird                   id=131  vp=5 food=3 egg=3 hab=F/G/W | Repeat a brown power on another bird in this habitat.
+   - Northern Mockingbird           id=180  vp=2 food=2 egg=4 hab=F/G/W | Repeat a brown power on another bird in this habitat.
+
+### T32  n=2  color=white
+TEXT: Play an additional bird in your [wetland]. Pay its normal cost.
+   - Great Blue Heron               id=132  vp=5 food=2 egg=2 hab=W | Play an additional bird in your [wetland]. Pay its normal cost.
+   - Great Egret                    id=135  vp=7 food=3 egg=3 hab=W | Play an additional bird in your [wetland]. Pay its normal cost.
+
+### T33  n=2  color=brown
+TEXT: Gain N [invertebrate] or [fruit] from the birdfeeder, if available.
+   - Indigo Bunting                 id=155  vp=5 food=3 egg=3 hab=F/G | Gain 1 [invertebrate] or [fruit] from the birdfeeder, if available.
+   - Western Tanager                id=241  vp=6 food=3 egg=2 hab=F | Gain 1 [invertebrate] or [fruit] from the birdfeeder, if available.
+
+### T34  n=1  color=pink
+TEXT: When another player takes the “lay eggs” action, lay N [egg] on another bird with a [ground] nest.
+   - American Avocet                id=3    vp=6 food=3 egg=2 hab=W | When another player takes the “lay eggs” action, lay 1 [egg] on another bird with a [ground] ne
+
+### T35  n=1  color=white
+TEXT: Draw [card] equal to the number of players +N. Starting with you and proceeding clockwise, each player selects N of those cards and places it in their hand. You keep the extra card.
+   - American Oystercatcher         id=9    vp=5 food=2 egg=2 hab=W | Draw [card] equal to the number of players +1. Starting with you and proceeding clockwise, each
+
+### T36  n=1  color=brown
+TEXT: Gain N [die] from the birdfeeder.
+   - American Redstart              id=10   vp=4 food=2 egg=2 hab=F | Gain 1 [die] from the birdfeeder.
+
+### T37  n=1  color=white
+TEXT: Lay N [egg] on each of your birds with a [cavity] nest.
+   - Ash-Throated Flycatcher        id=16   vp=4 food=3 egg=4 hab=G | Lay 1 [egg] on each of your birds with a [cavity] nest.
+
+### T38  n=1  color=white
+TEXT: Gain all [fish] that are in the birdfeeder.
+   - Bald Eagle                     id=20   vp=9 food=3 egg=1 hab=W | Gain all [fish] that are in the birdfeeder.
+
+### T39  n=1  color=pink
+TEXT: When another player takes the “lay eggs” action, lay N [egg] on another bird with a [cavity] nest.
+   - Barrow's Goldeneye             id=25   vp=5 food=3 egg=4 hab=W | When another player takes the “lay eggs” action, lay 1 [egg] on another bird with a [cavity] ne
+
+### T40  n=1  color=pink
+TEXT: When another player plays a bird in their [wetland], gain N [fish] from the supply.
+   - Belted Kingfisher              id=27   vp=4 food=2 egg=4 hab=W | When another player plays a bird in their [wetland], gain 1 [fish] from the supply.
+
+### T41  n=1  color=white
+TEXT: Lay N [egg] on each of your birds with a [ground] nest.
+   - Bobolink                       id=47   vp=4 food=3 egg=3 hab=G | Lay 1 [egg] on each of your birds with a [ground] nest.
+
+### T42  n=1  color=white
+TEXT: Draw the N face-up [card] in the bird tray.
+   - Brant                          id=49   vp=3 food=2 egg=2 hab=W | Draw the 3 face-up [card] in the bird tray.
+
+### T43  n=1  color=white
+TEXT: Gain N [fish] from the supply.
+   - Brown Pelican                  id=53   vp=4 food=2 egg=2 hab=W | Gain 3 [fish] from the supply.
+
+### T44  n=1  color=brown
+TEXT: Tuck N [card] from your hand behind this bird. If you do, gain N [fruit] from the supply.
+   - Cedar Waxwing                  id=67   vp=3 food=2 egg=3 hab=F/G | Tuck 1 [card] from your hand behind this bird. If you do, gain 1 [fruit] from the supply.
+
+### T45  n=1  color=pink
+TEXT: When another player plays a bird in their [forest], gain N [invertebrate] from the supply.
+   - Eastern Kingbird               id=104  vp=2 food=1 egg=2 hab=F/G/W | When another player plays a bird in their [forest], gain 1 [invertebrate] from the supply.
+
+### T46  n=1  color=brown
+TEXT: Gain N [invertebrate] from the birdfeeder, if available.
+   - Great Crested Flycatcher       id=133  vp=5 food=2 egg=3 hab=F | Gain 1 [invertebrate] from the birdfeeder, if available.
+
+### T47  n=1  color=brown
+TEXT: Trade N [wild] for any other type from the supply.
+   - Green Heron                    id=141  vp=4 food=1 egg=3 hab=W | Trade 1 [wild] for any other type from the supply.
+
+### T48  n=1  color=brown
+TEXT: Player(s) with the fewest birds in their [forest] gain N [die] from birdfeeder.
+   - Hermit Thrush                  id=146  vp=7 food=3 egg=2 hab=F | Player(s) with the fewest birds in their [forest] gain 1 [die] from birdfeeder.
+
+### T49  n=1  color=brown
+TEXT: Repeat N [predator] power in this habitat.
+   - Hooded Merganser               id=148  vp=5 food=2 egg=4 hab=W | Repeat 1 [predator] power in this habitat.
+
+### T50  n=1  color=pink
+TEXT: When another player plays a bird in their [grassland], tuck N [card] from your hand behind this bird.
+   - Horned Lark                    id=150  vp=5 food=2 egg=4 hab=G | When another player plays a bird in their [grassland], tuck 1 [card] from your hand behind this
+
+### T51  n=1  color=white
+TEXT: Play an additional bird in this bird's habitat. Pay its normal cost.
+   - House Wren                     id=153  vp=1 food=1 egg=5 hab=F/G | Play an additional bird in this bird's habitat. Pay its normal cost.
+
+### T52  n=1  color=white
+TEXT: Lay N [egg] on each of your birds with a [platform] nest.
+   - Inca Dove                      id=154  vp=2 food=2 egg=4 hab=G | Lay 1 [egg] on each of your birds with a [platform] nest.
+
+### T53  n=1  color=brown
+TEXT: All players lay N [egg] on any N [bowl] bird. You may lay N [egg] on N additional [bowl] bird.
+   - Lazuli Bunting                 id=159  vp=4 food=3 egg=4 hab=G | All players lay 1 [egg] on any 1 [bowl] bird. You may lay 1 [egg] on 1 additional [bowl] bird.
+
+### T54  n=1  color=pink
+TEXT: When another player takes the “gain food” action, if they gain any number of [rodent], cache N [rodent] from the supply on this bird.
+   - Loggerhead Shrike              id=164  vp=3 food=2 egg=4 hab=G/W | When another player takes the “gain food” action, if they gain any number of [rodent], cache 1 
+
+### T55  n=1  color=brown
+TEXT: Gain N [fruit] from the supply.
+   - Northern Cardinal              id=175  vp=3 food=2 egg=5 hab=F | Gain 1 [fruit] from the supply.
+
+### T56  n=1  color=white
+TEXT: Gain all [invertebrate] that are in the birdfeeder.
+   - Northern Flicker               id=176  vp=2 food=1 egg=4 hab=F/G | Gain all [invertebrate] that are in the birdfeeder.
+
+### T57  n=1  color=brown
+TEXT: All players gain N [fish] from the supply.
+   - Osprey                         id=182  vp=5 food=1 egg=2 hab=W | All players gain 1 [fish] from the supply.
+
+### T58  n=1  color=brown
+TEXT: All players lay N [egg] on any N [cavity] bird. You may lay N [egg] on N additional [cavity] bird.
+   - Pileated Woodpecker            id=188  vp=4 food=2 egg=2 hab=F | All players lay 1 [egg] on any 1 [cavity] bird. You may lay 1 [egg] on 1 additional [cavity] bi
+
+### T59  n=1  color=brown
+TEXT: Tuck N [card] from your hand behind this bird. If you do, gain N [invertebrate] or [seed] from the supply.
+   - Pygmy Nuthatch                 id=193  vp=2 food=2 egg=4 hab=F | Tuck 1 [card] from your hand behind this bird. If you do, gain 1 [invertebrate] or [seed] from 
+
+### T60  n=1  color=brown
+TEXT: All players gain N [seed] from the supply.
+   - Red Crossbill                  id=194  vp=6 food=2 egg=2 hab=F | All players gain 1 [seed] from the supply.
+
+### T61  n=1  color=brown
+TEXT: Gain N [seed] or [fruit] from the birdfeeder, if available.
+   - Rose-Breasted Grosbeak         id=209  vp=6 food=3 egg=3 hab=F | Gain 1 [seed] or [fruit] from the birdfeeder, if available.
+
+### T62  n=1  color=white
+TEXT: Lay N [egg] on each of your birds with a [bowl] nest.
+   - Say's Phoebe                   id=218  vp=5 food=3 egg=3 hab=G | Lay 1 [egg] on each of your birds with a [bowl] nest.
+
+### T63  n=1  color=brown
+TEXT: Tuck N [card] from your hand behind this bird. If you do, gain N [invertebrate] from the supply.
+   - Vaux's Swift                   id=238  vp=2 food=1 egg=3 hab=F | Tuck 1 [card] from your hand behind this bird. If you do, gain 1 [invertebrate] from the supply
+
+### T64  n=1  color=brown
+TEXT: All players lay N [egg] on any N [ground] bird. You may lay N [egg] on N additional [ground] bird.
+   - Western Meadowlark             id=240  vp=2 food=2 egg=4 hab=G | All players lay 1 [egg] on any 1 [ground] bird. You may lay 1 [egg] on 1 additional [ground] bi
+
+### T65  n=1  color=brown
+TEXT: Tuck N [card] from your hand behind this bird. If you do, lay N [egg] on any bird.
+   - White-Throated Swift           id=249  vp=2 food=1 egg=2 hab=G | Tuck 1 [card] from your hand behind this bird. If you do, lay 1 [egg] on any bird.
+
