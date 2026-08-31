@@ -1,0 +1,16 @@
+{
+  "_comment": "Shared guardrail. index.html, wingspan-guide.html, wingspan-guide.orig.html and wingspan-guide.html.bak each carry a single 7.1 MB base64 line (the encrypted bird payload). Reading or diffing one costs minutes of wall clock for no benefit -- every one of them is generated in full by model/inject.py from real source files in model/. See CLAUDE.md.",
+  "permissions": {
+    "deny": [
+      "Read(./index.html)",
+      "Edit(./index.html)",
+      "Write(./index.html)",
+      "Read(./wingspan-guide.html)",
+      "Edit(./wingspan-guide.html)",
+      "Write(./wingspan-guide.html)",
+      "Read(./wingspan-guide.orig.html)",
+      "Read(./wingspan-guide.html.bak)",
+      "Edit(./wingspan-guide.html.bak)"
+    ]
+  }
+}

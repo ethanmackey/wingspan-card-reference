@@ -1,0 +1,10 @@
+# The guide HTML carries a 7.1 MB single-line base64 payload and inject.py does
+# exact whole-file string surgery with newline="" on both read and write. Any
+# EOL normalization by git would desynchronize the pristine snapshot from the
+# built page, so nothing in this repo is ever line-ending translated.
+* -text
+
+# Keep the multi-megabyte generated pages out of diffs and language stats.
+index.html                -diff linguist-generated
+wingspan-guide.orig.html  -diff linguist-generated
+model/ev_bundle.js        -diff linguist-generated
